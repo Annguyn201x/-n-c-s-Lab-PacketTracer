@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ Thống Thực Hành Mô Phỏng Mạng — Cisco Packet Tracer & Linux Lab (v4)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #cbd5e1;
+    --sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --mono: 'Consolas', 'Cascadia Code', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); padding: 14px; }
+  .app { max-width: 1260px; margin: 0 auto; }
+
+  /* Top Navigation */
+  .top-nav {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 18px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .top-nav h1 { font-size: 16px; font-weight: 800; color: #0f172a; }
+  .top-nav p { font-size: 12px; color: var(--muted); }
+  .lab-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line);
+    background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .tab-btn:hover { background: #e2e8f0; }
+  .tab-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .tab-btn.lab6.active { background: #7e22ce; border-color: #7e22ce; }
+
+  /* ================= PACKET TRACER FRAME ================= */
+  .pt-frame {
+    border: 1px solid #7f8c8d; border-radius: 6px; overflow: hidden;
+    background: #d6dbdf; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    user-select: none;
+  }
+  .pt-menu {
+    background: #f0f0f0; border-bottom: 1px solid #b0b0b0; padding: 4px 10px;
+    font-size: 11.5px; color: #1f2937; display: flex; justify-content: space-between; align-items: center;
+  }
+  .pt-menu span { margin-right: 12px; cursor: default; }
+  .pt-iconbar {
+    background: #e8ecef; border-bottom: 1px solid #b0b0b0; padding: 5px 10px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #374151;
+  }
+  .pt-tool-btn {
+    background: #ffffff; border: 1px solid #9ca3af; border-radius: 4px;
+    padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: #1e293b;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: all 0.12s;
+  }
+  .pt-tool-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+  .pt-tool-btn.active { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+  .pt-tool-btn.danger:hover { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+  .pt-tool-btn.danger.active { background: #dc2626; color: #fff; border-color: #991b1b; }
+  .pt-tool-btn.wizard { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .pt-tool-btn.wizard:hover { background: #fde68a; }
+
+  .pt-subbar {
+    background: #dce1e5; border-bottom: 1px solid #9ca3af; padding: 4px 10px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;
+  }
+  .pt-mode-btns { display: flex; gap: 5px; align-items: center; }
+  .pt-badge-btn {
+    padding: 3px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: 1px solid #94a3b8;
+    background: #cbd5e1; color: #334155;
+  }
+  .pt-badge-btn.active { background: #0ea5e9; color: #fff; border-color: #0284c7; }
+
+  /* Canvas */
+  .pt-logical-canvas {
+    position: relative; background: #ffffff; height: 485px; width: 100%; overflow: hidden;
+  }
+  .pt-lab-banner {
+    position: absolute; top: 10px; left: 12px; background: rgba(248,250,252,0.95);
+    border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px;
+    font-size: 12px; z-index: 5; box-shadow: 0 2px 6px rgba(0,0,0,0.06); max-width: 560px;
+  }
+  .pt-sim-panel {
+    position: absolute; top: 10px; right: 12px; width: 295px; background: #f8fafc;
+    border: 1px solid #0284c7; border-radius: 8px; padding: 10px 12px; z-index: 8;
+    box-shadow: 0 6px 16px rgba(2,132,199,0.18); font-size: 12px;
+  }
+  .pt-sim-panel h4 { color: #0369a1; margin-bottom: 6px; font-size: 12.5px; }
+  .pt-sim-log {
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px;
+    padding: 6px 8px; margin-top: 8px; min-height: 68px; max-height: 120px; overflow-y: auto;
+    font-size: 11.5px; line-height: 1.45; color: #1e293b;
+  }
+  .pt-wizard-badge {
+    position: absolute; bottom: 12px; left: 12px; display: flex; flex-direction: column;
+    align-items: center; font-size: 10.5px; font-weight: 700; color: #1e293b; text-align: center;
+    cursor: pointer; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.9);
+    border: 1px solid #cbd5e1; transition: transform 0.12s, background 0.12s; z-index: 6;
+  }
+  .pt-wizard-badge:hover { transform: scale(1.04); background: #fef3c7; border-color: #f59e0b; }
+  .pt-realtime-pill {
+    position: absolute; bottom: 10px; right: 12px; display: flex; gap: 5px; z-index: 6;
+  }
+
+  /* Bottom Dock */
+  .pt-bottom-dock {
+    background: #e5e7eb; border-top: 1px solid #9ca3af; padding: 6px 10px;
+    display: grid; grid-template-columns: 290px 1fr; gap: 10px; align-items: center;
+    font-size: 11px;
+  }
+  @media (max-width: 900px) { .pt-bottom-dock { grid-template-columns: 1fr; } }
+  .pt-cable-dock {
+    background: #ffffff; border: 1px solid #9ca3af; border-radius: 4px;
+    padding: 6px 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  }
+  .pt-pdu-table {
+    background: #ffffff; border: 1px solid #9ca3af; border-radius: 4px;
+    height: 68px; overflow-y: auto; font-size: 10.5px;
+  }
+  .pt-pdu-table table { width: 100%; border-collapse: collapse; }
+  .pt-pdu-table th { background: #f3f4f6; border-bottom: 1px solid #d1d5db; padding: 3px 6px; text-align: left; position: sticky; top: 0; }
+  .pt-pdu-table td { padding: 3px 6px; border-bottom: 1px solid #f1f5f9; }
+
+  /* Interactive SVG Nodes & Cables */
+  .pt-node { cursor: pointer; }
+  .pt-node:hover { filter: drop-shadow(0 3px 6px rgba(2, 132, 199, 0.4)); }
+  .pt-node.selected-src { filter: drop-shadow(0 0 8px #f59e0b); }
+  .pt-cable-line { cursor: pointer; transition: stroke-width 0.1s; }
+  .pt-cable-line:hover { stroke-width: 4 !important; stroke: #dc2626 !important; }
+
+  /* Port Picker Popover */
+  .port-picker {
+    position: absolute; background: #ffffff; border: 1px solid #0284c7; border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.22); padding: 8px; z-index: 30; min-width: 155px;
+  }
+  .port-picker-title { font-size: 11px; font-weight: 800; color: #0369a1; margin-bottom: 5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+  .port-opt {
+    display: block; width: 100%; text-align: left; padding: 4px 8px; margin-bottom: 3px;
+    border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; font-size: 11.5px;
+    font-family: var(--mono); cursor: pointer;
+  }
+  .port-opt:hover:not(:disabled) { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .port-opt:disabled { opacity: 0.45; cursor: not-allowed; background: #e2e8f0; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .pt-device-dialog {
+    width: 780px; max-width: 100%; max-height: 90vh; background: #f0f0f0; border: 1px solid #64748b;
+    border-radius: 6px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    display: flex; flex-direction: column;
+  }
+  .pt-dialog-title {
+    background: #e2e8f0; padding: 7px 12px; border-bottom: 1px solid #94a3b8;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700;
+  }
+  .pt-dialog-close {
+    background: #ef4444; color: #fff; border: none; width: 24px; height: 24px;
+    border-radius: 4px; font-weight: 700; cursor: pointer;
+  }
+  .pt-dialog-tabs {
+    background: #e5e7eb; padding: 6px 10px 0; border-bottom: 1px solid #9ca3af; display: flex; gap: 4px;
+  }
+  .pt-dtab {
+    padding: 6px 14px; border: 1px solid #9ca3af; border-bottom: none;
+    background: #d1d5db; font-size: 12px; font-weight: 600; border-radius: 4px 4px 0 0; cursor: pointer;
+  }
+  .pt-dtab.active { background: #ffffff; font-weight: 700; color: #0284c7; }
+  .pt-dialog-body { background: #ffffff; padding: 14px; overflow-y: auto; flex: 1; min-height: 360px; }
+
+  /* IP Form */
+  .ip-form { max-width: 420px; }
+  .ip-row { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+  .ip-row input {
+    padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 4px; font-family: var(--mono); font-size: 13px;
+  }
+  .ip-row input:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2,132,199,0.2); }
+  .btn-primary {
+    background: #0284c7; color: #fff; border: none; padding: 7px 16px; border-radius: 5px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn-primary:hover { background: #0369a1; }
+  .status-msg { margin-top: 10px; font-size: 12.5px; font-weight: 600; }
+
+  /* CLI Screen */
+  .ios-cli-screen {
+    background: #000000; color: #e5e7eb; font-family: var(--mono); font-size: 12.5px;
+    padding: 12px; border-radius: 4px; height: 300px; display: flex; flex-direction: column;
+  }
+  .ios-cli-scroll { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.45; }
+  .ios-cli-input-bar {
+    display: flex; align-items: center; border-top: 1px solid #333; padding-top: 6px; margin-top: 6px;
+  }
+  .ios-cli-input-bar input {
+    flex: 1; background: transparent; border: none; color: #fff; font-family: var(--mono);
+    font-size: 12.5px; outline: none; margin-left: 6px;
+  }
+  .quick-bar { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .q-btn {
+    background: #e0f2fe; border: 1px solid #7dd3fc; color: #0369a1;
+    padding: 4px 9px; border-radius: 4px; font-size: 11.5px; font-family: var(--mono); cursor: pointer; font-weight: 600;
+  }
+  .q-btn:hover { background: #bae6fd; }
+
+  /* Instructions & Rubric Table */
+  .inst-doc { font-size: 13px; line-height: 1.6; color: #1e293b; }
+  .inst-doc h2 { font-size: 15px; color: #0f172a; margin: 12px 0 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+  .inst-doc h3 { font-size: 13.5px; color: #0369a1; margin: 10px 0 4px; }
+  .inst-doc table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 12px; }
+  .inst-doc th, .inst-doc td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; }
+  .inst-doc th { background: #f1f5f9; font-weight: 700; }
+  .rubric-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0 14px; }
+  .rubric-fill { height: 100%; background: #16a34a; transition: width 0.25s; }
+  .badge-pass { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
+  .badge-fail { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
+
+  /* ================= UBUNTU DESKTOP (LAB 6) ================= */
+  .ubuntu-desktop {
+    position: relative; height: 540px; border-radius: 10px; overflow: hidden;
+    background: linear-gradient(135deg, #2c001e 0%, #5e2750 48%, #e95420 100%);
+    border: 1px solid #4c1d95; box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+    display: flex; flex-direction: column;
+  }
+  .ubuntu-top-panel {
+    background: rgba(15, 15, 20, 0.88); color: #f8fafc; height: 28px; padding: 0 14px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600;
+  }
+  .ubuntu-workspace { flex: 1; display: flex; position: relative; }
+  .ubuntu-dock {
+    width: 58px; background: rgba(15, 15, 20, 0.72); padding: 12px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .dock-ico {
+    width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;
+    cursor: pointer; position: relative;
+  }
+  .dock-ico.active::before {
+    content: ''; position: absolute; left: -4px; width: 4px; height: 18px;
+    background: #e95420; border-radius: 2px;
+  }
+  .ubuntu-desktop-icons { padding: 22px; display: flex; flex-direction: column; gap: 20px; width: 150px; }
+  .desk-shortcut {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    color: #fff; cursor: pointer; padding: 8px; border-radius: 8px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  }
+  .desk-shortcut:hover { background: rgba(255,255,255,0.16); }
+  .desk-shortcut .icon-box {
+    width: 48px; height: 48px; border-radius: 10px; background: #1e293b; border: 2px solid #94a3b8;
+    display: flex; align-items: center; justify-content: center; font-family: var(--mono);
+    font-weight: 800; font-size: 15px; color: #4ade80; margin-bottom: 6px;
+  }
+  .desk-shortcut span { font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+  .linux-cmd-window {
+    position: absolute; top: 24px; left: 175px; right: 24px; bottom: 24px;
+    background: #300a24; border: 1px solid #77216f; border-radius: 8px;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.45); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .linux-win-header {
+    background: #2c2c2c; color: #f3f4f6; padding: 7px 12px; font-size: 12px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #111;
+  }
+  .win-controls { display: flex; gap: 7px; }
+  .win-controls span { width: 12px; height: 12px; border-radius: 50%; display: inline-block; cursor: pointer; }
+  .linux-win-toolbar {
+    background: #1f1926; padding: 6px 12px; border-bottom: 1px solid #4c1d95;
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .ftp-chip {
+    background: #4c1d95; color: #f3e8ff; border: 1px solid #7e22ce;
+    padding: 3px 9px; border-radius: 4px; font-size: 11.5px; font-family: var(--mono); cursor: pointer;
+  }
+  .linux-terminal-body {
+    flex: 1; padding: 12px; font-family: var(--mono); font-size: 12.5px; color: #f8fafc;
+    overflow-y: auto; white-space: pre-wrap; line-height: 1.5;
+  }
+  .linux-terminal-input {
+    display: flex; align-items: center; background: #220619; padding: 8px 12px;
+    border-top: 1px solid #581c87; font-family: var(--mono); font-size: 12.5px;
+  }
+  .linux-terminal-input input {
+    flex: 1; background: transparent; border: none; color: #fff; font-family: var(--mono);
+    font-size: 12.5px; outline: none; margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-nav">
+    <div>
+      <h1>Hệ Thống Thực Hành Mô Phỏng Mạng Máy Tính (6 Bài Lab)</h1>
+      <p>Lab 01 đã nâng cấp đầy đủ: Nối cáp thật, cấu hình IP, Ping/ARP, Simulation (Switch vs Hub), Physical View & Chấm điểm tự động</p>
+    </div>
+    <div class="lab-tabs">
+      <button class="tab-btn active" onclick="switchLab(1, this)">Lab 01: LAN Switch & Hub</button>
+      <button class="tab-btn" onclick="switchLab(2, this)">Lab 02: Định tuyến & VLSM</button>
+      <button class="tab-btn" onclick="switchLab(3, this)">Lab 03: Hạ tầng IPv6</button>
+      <button class="tab-btn" onclick="switchLab(4, this)">Lab 04: TCP & UDP</button>
+      <button class="tab-btn" onclick="switchLab(5, this)">Lab 05: DNS / DHCP / HTTP</button>
+      <button class="tab-btn lab6" onclick="switchLab(6, this)">Lab 06: Linux FTP & Email</button>
+    </div>
+  </div>
+
+  <div id="workspace-container"></div>
+</div>
+
+<!-- MODAL THIẾT BỊ (PC / SWITCH / HUB / ROUTER) -->
+<div class="modal-backdrop" id="pt-modal" onclick="if(event.target===this) closePtModal()">
+  <div class="pt-device-dialog">
+    <div class="pt-dialog-title">
+      <span id="pt-modal-title">Device</span>
+      <button class="pt-dialog-close" onclick="closePtModal()">✕</button>
+    </div>
+    <div class="pt-dialog-tabs" id="pt-modal-tabs"></div>
+    <div class="pt-dialog-body" id="pt-modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL ACTIVITY WIZARD (ĐỀ BÀI & CHẤM ĐIỂM LAB 1) -->
+<div class="modal-backdrop" id="wizard-modal" onclick="if(event.target===this) closeWizardModal()">
+  <div class="pt-device-dialog" style="width: 820px;">
+    <div class="pt-dialog-title">
+      <span id="wizard-modal-title">🧙‍♂️ Activity Wizard</span>
+      <button class="pt-dialog-close" onclick="closeWizardModal()">✕</button>
+    </div>
+    <div class="pt-dialog-tabs">
+      <div class="pt-dtab active" id="wtab-inst" onclick="switchWizardTab('inst')">📄 Đề bài (Instructions)</div>
+      <div class="pt-dtab" id="wtab-score" onclick="switchWizardTab('score')">✅ Chấm điểm (Assessment Results)</div>
+    </div>
+    <div class="pt-dialog-body" id="wizard-modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ==================== TIỆN ÍCH CHUNG ====================
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function isValidIPv4(ip) {
+  if (!ip) return false;
+  const parts = ip.trim().split('.');
+  if (parts.length !== 4) return false;
+  return parts.every(p => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+}
+
+function ipToInt(ip) {
+  return ip.split('.').reduce((acc, oct) => (acc << 8) + Number(oct), 0) >>> 0;
+}
+
+function sameSubnet(ip1, mask1, ip2, mask2) {
+  if (!isValidIPv4(ip1) || !isValidIPv4(mask1) || !isValidIPv4(ip2) || !isValidIPv4(mask2)) return false;
+  return (ipToInt(ip1) & ipToInt(mask1)) === (ipToInt(ip2) & ipToInt(mask1)) &&
+         (ipToInt(ip1) & ipToInt(mask2)) === (ipToInt(ip2) & ipToInt(mask2));
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closePtModal();
+    closeWizardModal();
+    closePortPicker();
+  }
+});
+
+// ==================== TRẠNG THÁI LÕI LAB 01 ====================
+function createInitialLab1State() {
+  return {
+    tool: 'select', // 'select' | 'straight' | 'crossover' | 'delete'
+    viewMode: 'logical', // 'logical' | 'physical'
+    simMode: false,
+    simStep: 0,
+    simRunning: false,
+    simLog: 'Chọn chế độ Simulation rồi bấm "Gửi gói tin PC0 → PC3" để quan sát sự khác biệt giữa Switch (Layer 2) và Hub (Layer 1).',
+    pendingCable: null, // { devId, port }
+    devices: {
+      PC0: { id: 'PC0', type: 'PC', x: 130, y: 120, ip: '', mask: '', gw: '', mac: '0001.42A1.0001', ports: ['Fa0'], arp: {}, cmdLog: 'Cisco Packet Tracer PC Command Line 1.0\nGõ "help" để xem các lệnh hỗ trợ (ping, arp -a, ipconfig, cls).\n\nC:\\> ' },
+      PC1: { id: 'PC1', type: 'PC', x: 350, y: 120, ip: '', mask: '', gw: '', mac: '0001.42A1.0002', ports: ['Fa0'], arp: {}, cmdLog: 'Cisco Packet Tracer PC Command Line 1.0\nGõ "help" để xem các lệnh hỗ trợ (ping, arp -a, ipconfig, cls).\n\nC:\\> ' },
+      PC2: { id: 'PC2', type: 'PC', x: 560, y: 120, ip: '', mask: '', gw: '', mac: '0001.42A1.0003', ports: ['Fa0'], arp: {}, cmdLog: 'Cisco Packet Tracer PC Command Line 1.0\nGõ "help" để xem các lệnh hỗ trợ (ping, arp -a, ipconfig, cls).\n\nC:\\> ' },
+      PC3: { id: 'PC3', type: 'PC', x: 780, y: 120, ip: '', mask: '', gw: '', mac: '0001.42A1.0004', ports: ['Fa0'], arp: {}, cmdLog: 'Cisco Packet Tracer PC Command Line 1.0\nGõ "help" để xem các lệnh hỗ trợ (ping, arp -a, ipconfig, cls).\n\nC:\\> ' },
+      Switch0: { id: 'Switch0', type: 'Switch', model: '2960-24TT', x: 240, y: 295, ports: ['Fa0/1', 'Fa0/2', 'Fa0/3', 'Fa0/4'] },
+      Hub0: { id: 'Hub0', type: 'Hub', model: 'Hub-PT', x: 670, y: 295, ports: ['Port0', 'Port1', 'Port2', 'Port3'] }
+    },
+    cables: [], // { id, from, fromPort, to, toPort, type: 'straight'|'crossover', up: boolean }
+    pduHistory: [],
+    tasksDone: {
+      pingPc0ToPc3: false,
+      arpChecked: false
+    }
+  };
+}
+
+let lab1 = createInitialLab1State();
+let currentLab = 1;
+let activeDevice = '';
+let activeDevType = '';
+let activeTab = '';
+
+// Kiểm tra quy tắc loại cáp chuẩn Layer 1
+function isCableLinkUp(typeA, typeB, cableType) {
+  const pair = [typeA, typeB].sort().join('-');
+  if (pair === 'PC-Switch' || pair === 'Hub-PC') return cableType === 'straight';
+  if (pair === 'Hub-Switch' || pair === 'PC-PC' || pair === 'Switch-Switch' || pair === 'Hub-Hub') return cableType === 'crossover';
+  return false;
+}
+
+function isPortUsed(devId, port) {
+  return lab1.cables.some(c => (c.from === devId && c.fromPort === port) || (c.to === devId && c.toPort === port));
+}
+
+function getDeviceCenter(dev) {
+  return { cx: dev.x + 28, cy: dev.y + 22 };
+}
+
+// Tìm đường đi mạng thực tế qua các liên kết UP (BFS)
+function findReachablePath(startId, endId) {
+  const visited = new Set([startId]);
+  const queue = [[startId]];
+  while (queue.length > 0) {
+    const path = queue.shift();
+    const node = path[path.length - 1];
+    if (node === endId) return path;
+    for (const c of lab1.cables) {
+      if (!c.up) continue;
+      let next = null;
+      if (c.from === node) next = c.to;
+      else if (c.to === node) next = c.from;
+      if (next && !visited.has(next)) {
+        visited.add(next);
+        queue.push([...path, next]);
+      }
+    }
+  }
+  return null;
+}
+
+// ==================== CHẤM ĐIỂM TỰ ĐỘNG LAB 01 (ASSESSMENT TREE) ====================
+function evaluateLab1() {
+  const hasCable = (d1, p1, d2, p2, reqType) => {
+    return lab1.cables.some(c => {
+      const matchEnd1 = (c.from === d1 && c.fromPort === p1 && c.to === d2 && c.toPort === p2);
+      const matchEnd2 = (c.from === d2 && c.fromPort === p2 && c.to === d1 && c.toPort === p1);
+      return (matchEnd1 || matchEnd2) && c.type === reqType && c.up;
+    });
+  };
+
+  const items = [
+    { name: 'Kết nối PC0 (Fa0) ↔ Switch0 (Fa0/1) bằng Cáp thẳng (Port Up)', pass: hasCable('PC0', 'Fa0', 'Switch0', 'Fa0/1', 'straight') },
+    { name: 'Kết nối PC1 (Fa0) ↔ Switch0 (Fa0/2) bằng Cáp thẳng (Port Up)', pass: hasCable('PC1', 'Fa0', 'Switch0', 'Fa0/2', 'straight') },
+    { name: 'Kết nối PC2 (Fa0) ↔ Hub0 (Port1) bằng Cáp thẳng (Port Up)', pass: hasCable('PC2', 'Fa0', 'Hub0', 'Port1', 'straight') },
+    { name: 'Kết nối PC3 (Fa0) ↔ Hub0 (Port2) bằng Cáp thẳng (Port Up)', pass: hasCable('PC3', 'Fa0', 'Hub0', 'Port2', 'straight') },
+    { name: 'Liên kết Switch0 (Fa0/3) ↔ Hub0 (Port0) bằng Cáp chéo (Port Up)', pass: hasCable('Switch0', 'Fa0/3', 'Hub0', 'Port0', 'crossover') },
+    { name: 'Cấu hình IP PC0: 192.168.1.1 / 255.255.255.0', pass: lab1.devices.PC0.ip === '192.168.1.1' && lab1.devices.PC0.mask === '255.255.255.0' },
+    { name: 'Cấu hình IP PC1: 192.168.1.2 / 255.255.255.0', pass: lab1.devices.PC1.ip === '192.168.1.2' && lab1.devices.PC1.mask === '255.255.255.0' },
+    { name: 'Cấu hình IP PC2: 192.168.1.3 / 255.255.255.0', pass: lab1.devices.PC2.ip === '192.168.1.3' && lab1.devices.PC2.mask === '255.255.255.0' },
+    { name: 'Cấu hình IP PC3: 192.168.1.4 / 255.255.255.0', pass: lab1.devices.PC3.ip === '192.168.1.4' && lab1.devices.PC3.mask === '255.255.255.0' },
+    { name: 'Kiểm tra kết nối: Ping thành công từ PC0 tới PC3 (192.168.1.4)', pass: lab1.tasksDone.pingPc0ToPc3 },
+    { name: 'Kiểm tra bảng ánh xạ IP–MAC bằng lệnh arp -a trên PC0', pass: lab1.tasksDone.arpChecked }
+  ];
+
+  const passed = items.filter(i => i.pass).length;
+  const percent = Math.round((passed / items.length) * 100);
+  return { items, passed, total: items.length, percent };
+}
+
+// ==================== ICON SVG CHUẨN PACKET TRACER ====================
+const SVG_ICONS = {
+  PC: (dev) => `
+    <g class="pt-node ${lab1.pendingCable && lab1.pendingCable.devId === dev.id ? 'selected-src' : ''}"
+       transform="translate(${dev.x}, ${dev.y})" onclick="onLab1DeviceClick(event, '${dev.id}')">
+      <rect x="10" y="4" width="36" height="24" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+      <rect x="14" y="8" width="28" height="16" fill="#e0f2fe"/>
+      <rect x="6" y="30" width="44" height="7" rx="1" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+      <text x="28" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${dev.id}</text>
+      <text x="28" y="64" text-anchor="middle" font-size="10" fill="${dev.ip ? '#0369a1' : '#94a3b8'}" font-weight="600">${dev.ip || 'Chưa đặt IP'}</text>
+    </g>
+  `,
+  Switch: (dev) => `
+    <g class="pt-node ${lab1.pendingCable && lab1.pendingCable.devId === dev.id ? 'selected-src' : ''}"
+       transform="translate(${dev.x}, ${dev.y})" onclick="onLab1DeviceClick(event, '${dev.id}')">
+      <polygon points="4,12 52,12 60,20 12,20" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+      <rect x="4" y="20" width="48" height="16" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+      <polygon points="52,12 60,20 60,36 52,28" fill="#0369a1" stroke="#0369a1" stroke-width="1.5"/>
+      <path d="M16 16h24M20 14l-4 2 4 2M36 14l4 2-4 2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="32" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${dev.id}</text>
+      <text x="32" y="64" text-anchor="middle" font-size="10" fill="#475569">${dev.model}</text>
+    </g>
+  `,
+  Hub: (dev) => `
+    <g class="pt-node ${lab1.pendingCable && lab1.pendingCable.devId === dev.id ? 'selected-src' : ''}"
+       transform="translate(${dev.x}, ${dev.y})" onclick="onLab1DeviceClick(event, '${dev.id}')">
+      <polygon points="6,14 50,14 58,22 14,22" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.5"/>
+      <rect x="6" y="22" width="44" height="14" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5"/>
+      <polygon points="50,14 58,22 58,36 50,28" fill="#1e40af" stroke="#1d4ed8" stroke-width="1.5"/>
+      <path d="M16 18h24M36 15l4 3-4 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="32" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${dev.id}</text>
+      <text x="32" y="64" text-anchor="middle" font-size="10" fill="#475569">${dev.model}</text>
+    </g>
+  `
+};
+
+// ==================== RENDER LAB 01 ====================
+function renderLab1(container) {
+  const score = evaluateLab1();
+  const toolHint = {
+    select: 'Chế độ Chọn: Bấm vào PC để đặt IP hoặc mở Command Prompt (Ping, ARP).',
+    straight: lab1.pendingCable
+      ? `Đang nối Cáp thẳng từ ${lab1.pendingCable.devId} (${lab1.pendingCable.port}) → Bấm chọn thiết bị đích.`
+      : 'Chế độ Cáp thẳng: Bấm vào PC rồi bấm vào Switch0 hoặc Hub0 để nối.',
+    crossover: lab1.pendingCable
+      ? `Đang nối Cáp chéo từ ${lab1.pendingCable.devId} (${lab1.pendingCable.port}) → Bấm chọn thiết bị đích.`
+      : 'Chế độ Cáp chéo: Bấm vào Switch0 (Fa0/3) rồi bấm vào Hub0 (Port0) để nối.',
+    delete: 'Chế độ Xóa cáp: Bấm trực tiếp vào sợi dây cáp trên sơ đồ để gỡ bỏ.'
+  }[lab1.tool];
+
+  container.innerHTML = `
+    <div class="pt-frame">
+      <div class="pt-menu">
+        <div>
+          <span>File</span><span>Edit</span><span>Options</span><span>View</span><span>Tools</span><span>Extensions</span><span>Window</span><span>Help</span>
+        </div>
+        <div><strong>Cisco Packet Tracer</strong> — Lab 01: Thiết kế LAN cơ bản với Switch và Hub</div>
+      </div>
+
+      <div class="pt-iconbar">
+        <button class="pt-tool-btn ${lab1.tool === 'select' ? 'active' : ''}" onclick="setLab1Tool('select')">↖ Chọn (Select)</button>
+        <button class="pt-tool-btn ${lab1.tool === 'straight' ? 'active' : ''}" onclick="setLab1Tool('straight')">━━ Cáp thẳng (Straight)</button>
+        <button class="pt-tool-btn ${lab1.tool === 'crossover' ? 'active' : ''}" onclick="setLab1Tool('crossover')">┅┅ Cáp chéo (Cross-Over)</button>
+        <button class="pt-tool-btn danger ${lab1.tool === 'delete' ? 'active' : ''}" onclick="setLab1Tool('delete')">✂ Xóa cáp</button>
+        <span style="color:#94a3b8;">|</span>
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('inst')">📄 Đề bài</button>
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('score')">✅ Chấm điểm: <strong>${score.percent}%</strong> (${score.passed}/${score.total})</button>
+        <button class="pt-tool-btn" style="margin-left:auto;" onclick="resetLab1()">🔄 Làm lại Lab 01</button>
+      </div>
+
+      <div class="pt-subbar">
+        <div class="pt-mode-btns">
+          <button class="pt-badge-btn ${lab1.viewMode === 'logical' ? 'active' : ''}" onclick="setLab1View('logical')">Logical</button>
+          <button class="pt-badge-btn ${lab1.viewMode === 'physical' ? 'active' : ''}" onclick="setLab1View('physical')">Physical</button>
+          <span style="margin-left:8px; color:#334155;">${toolHint}</span>
+        </div>
+        <div style="font-weight:700; color:${score.percent === 100 ? '#15803d' : '#0369a1'};">Tiến độ: ${score.percent}%</div>
+      </div>
+
+      <div class="pt-logical-canvas" id="lab1-canvas-wrap" onclick="if(event.target.id==='lab1-canvas-wrap' || event.target.tagName==='svg') closePortPicker()">
+        ${lab1.viewMode === 'logical' ? renderLab1LogicalSvg() : renderLab1PhysicalSvg()}
+
+        ${lab1.simMode && lab1.viewMode === 'logical' ? `
+          <div class="pt-sim-panel">
+            <h4>⏱ Chế độ Simulation (Switch vs Hub)</h4>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <button class="btn-primary" style="flex:1; padding:5px 8px; font-size:11.5px;" onclick="runLab1Simulation()">▶ Gửi gói tin PC0 → PC3</button>
+            </div>
+            <div class="pt-sim-log" id="sim-log-box">${lab1.simLog}</div>
+          </div>
+        ` : ''}
+
+        <div class="pt-wizard-badge" onclick="openWizardModal('score')" title="Bấm để xem đề bài và kết quả chấm điểm">
+          <div style="font-size:24px;">🧙‍♂️</div>
+          <span>Activity Wizard<br><span style="color:${score.percent === 100 ? '#16a34a' : '#0284c7'};">Hoàn thành: ${score.percent}%</span></span>
+        </div>
+
+        <div class="pt-realtime-pill">
+          <button class="pt-badge-btn ${!lab1.simMode ? 'active' : ''}" onclick="setLab1Sim(false)">🕒 Realtime</button>
+          <button class="pt-badge-btn ${lab1.simMode ? 'active' : ''}" onclick="setLab1Sim(true)">⏱ Simulation</button>
+        </div>
+
+        <div id="port-picker-host"></div>
+      </div>
+
+      <div class="pt-bottom-dock">
+        <div class="pt-cable-dock">
+          <span style="font-weight:700; color:#334155;">Chú thích đèn:</span>
+          <span>🟢 Link Up (Đúng cáp)</span>
+          <span>🔴 Link Down (Sai cáp)</span>
+        </div>
+        <div class="pt-pdu-table">
+          <table>
+            <thead>
+              <tr><th>TT</th><th>Kết quả</th><th>Nguồn</th><th>Đích</th><th>Giao thức</th><th>Ghi chú</th></tr>
+            </thead>
+            <tbody>
+              ${lab1.pduHistory.length === 0
+                ? '<tr><td colspan="6" style="text-align:center; color:#64748b;">Chưa có gói tin nào. Hãy nối cáp, đặt IP rồi mở PC0 chạy lệnh ping 192.168.1.4</td></tr>'
+                : lab1.pduHistory.slice().reverse().map(p => `
+                  <tr>
+                    <td>${p.ok ? '🟢' : '🔴'}</td>
+                    <td style="font-weight:700; color:${p.ok ? '#16a34a' : '#dc2626'};">${p.ok ? 'Successful' : 'Failed'}</td>
+                    <td>${p.src}</td>
+                    <td>${p.dst}</td>
+                    <td>${p.type}</td>
+                    <td>${p.note}</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderLab1LogicalSvg() {
+  const cablesSvg = lab1.cables.map(c => {
+    const d1 = lab1.devices[c.from];
+    const d2 = lab1.devices[c.to];
+    const p1 = getDeviceCenter(d1);
+    const p2 = getDeviceCenter(d2);
+    const dot1x = p1.cx + (p2.cx - p1.cx) * 0.16;
+    const dot1y = p1.cy + (p2.cy - p1.cy) * 0.16;
+    const dot2x = p2.cx - (p2.cx - p1.cx) * 0.16;
+    const dot2y = p2.cy - (p2.cy - p1.cy) * 0.16;
+    const mx = (p1.cx + p2.cx) / 2;
+    const my = (p1.cy + p2.cy) / 2;
+    const dotColor = c.up ? '#22c55e' : '#ef4444';
+    const dotStroke = c.up ? '#14532d' : '#7f1d1d';
+    return `
+      <g onclick="onLab1CableClick('${c.id}')">
+        <line class="pt-cable-line" x1="${p1.cx}" y1="${p1.cy}" x2="${p2.cx}" y2="${p2.cy}"
+              stroke="#111827" stroke-width="2.4" ${c.type === 'crossover' ? 'stroke-dasharray="7 5"' : ''}/>
+        <circle cx="${dot1x}" cy="${dot1y}" r="5" fill="${dotColor}" stroke="${dotStroke}" stroke-width="1.2"/>
+        <circle cx="${dot2x}" cy="${dot2y}" r="5" fill="${dotColor}" stroke="${dotStroke}" stroke-width="1.2"/>
+        <rect x="${mx - 44}" y="${my - 9}" width="88" height="16" rx="3" fill="rgba(255,255,255,0.9)" stroke="#cbd5e1"/>
+        <text x="${mx}" y="${my + 2.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${c.up ? '#0f172a' : '#dc2626'}">${c.fromPort} ↔ ${c.toPort}</text>
+      </g>
+    `;
+  }).join('');
+
+  const devsSvg = Object.values(lab1.devices).map(d => SVG_ICONS[d.type](d)).join('');
+
+  return `
+    <svg id="lab1-svg" viewBox="0 0 960 460" width="100%" height="100%">
+      ${cablesSvg}
+      ${devsSvg}
+      <g id="sim-packet-layer"></g>
+    </svg>
+  `;
+}
+
+function renderLab1PhysicalSvg() {
+  const swPorts = ['Fa0/1', 'Fa0/2', 'Fa0/3', 'Fa0/4'].map((p, idx) => {
+    const c = lab1.cables.find(x => (x.from === 'Switch0' && x.fromPort === p) || (x.to === 'Switch0' && x.toPort === p));
+    const led = !c ? '#475569' : (c.up ? '#22c55e' : '#ef4444');
+    return `
+      <rect x="${115 + idx * 52}" y="128" width="28" height="20" rx="2" fill="#0f172a" stroke="#64748b"/>
+      <circle cx="${129 + idx * 52}" cy="120" r="4" fill="${led}"/>
+      <text x="${129 + idx * 52}" y="160" text-anchor="middle" font-size="9.5" fill="#cbd5e1">${p}</text>
+    `;
+  }).join('');
+
+  const hubPorts = ['Port0', 'Port1', 'Port2', 'Port3'].map((p, idx) => {
+    const c = lab1.cables.find(x => (x.from === 'Hub0' && x.fromPort === p) || (x.to === 'Hub0' && x.toPort === p));
+    const led = !c ? '#475569' : (c.up ? '#22c55e' : '#ef4444');
+    return `
+      <rect x="${115 + idx * 52}" y="232" width="28" height="20" rx="2" fill="#0f172a" stroke="#64748b"/>
+      <circle cx="${129 + idx * 52}" cy="224" r="4" fill="${led}"/>
+      <text x="${129 + idx * 52}" y="264" text-anchor="middle" font-size="9.5" fill="#cbd5e1">${p}</text>
+    `;
+  }).join('');
+
+  const desks = ['PC0', 'PC1', 'PC2', 'PC3'].map((id, i) => {
+    const d = lab1.devices[id];
+    const x = 440 + (i % 2) * 235;
+    const y = i < 2 ? 78 : 240;
+    const c = lab1.cables.find(k => k.from === id || k.to === id);
+    const status = !c ? 'Chưa cắm cáp' : (c.up ? 'Link UP 🟢' : 'Sai cáp 🔴');
+    return `
+      <g transform="translate(${x}, ${y})">
+        <rect x="0" y="0" width="205" height="125" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+        <text x="12" y="22" font-size="12" font-weight="800" fill="#854d0e">Bàn thực hành — ${id}</text>
+        <rect x="18" y="34" width="60" height="40" rx="3" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.8"/>
+        <rect x="23" y="39" width="50" height="28" fill="#e0f2fe"/>
+        <text x="90" y="50" font-size="11" fill="#0f172a" font-weight="700">IP: ${d.ip || 'Chưa đặt'}</text>
+        <text x="90" y="68" font-size="11" fill="#334155">MAC: ${d.mac.slice(-9)}</text>
+        <text x="18" y="102" font-size="11" font-weight="700" fill="#1e293b">Cổng Fa0: ${status}</text>
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 960 460" width="100%" height="100%" style="background:#f8fafc;">
+      <text x="24" y="34" font-size="15" font-weight="800" fill="#0f172a">Phòng Lab Mạng Máy Tính — Sơ đồ Vật lý (Physical View)</text>
+      <text x="24" y="52" font-size="11.5" fill="#475569">Đèn LED trên tủ Rack tự động đổi màu theo trạng thái cắm cáp thực tế của bạn ở chế độ Logical.</text>
+
+      <!-- Tủ Rack -->
+      <rect x="45" y="75" width="335" height="305" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+      <text x="65" y="100" font-size="12.5" font-weight="700" fill="#38bdf8">Main Wiring Closet — Tủ Rack 19"</text>
+
+      <!-- Switch0 -->
+      <rect x="65" y="110" width="295" height="68" rx="4" fill="#334155" stroke="#64748b"/>
+      <text x="74" y="126" font-size="11" font-weight="700" fill="#f8fafc">Switch0 (2960-24TT)</text>
+      ${swPorts}
+
+      <!-- Hub0 -->
+      <rect x="65" y="212" width="295" height="68" rx="4" fill="#334155" stroke="#64748b"/>
+      <text x="74" y="228" font-size="11" font-weight="700" fill="#f8fafc">Hub0 (Hub-PT)</text>
+      ${hubPorts}
+
+      <text x="65" y="318" font-size="11" fill="#94a3b8">• Switch (Layer 2): Chuyển mạch theo bảng địa chỉ MAC.</text>
+      <text x="65" y="338" font-size="11" fill="#94a3b8">• Hub (Layer 1): Khuếch đại & phát tán tín hiệu mọi cổng.</text>
+
+      ${desks}
+    </svg>
+  `;
+}
+
+// ==================== TƯƠNG TÁC CẮM CÁP & THIẾT BỊ LAB 01 ====================
+function setLab1Tool(tool) {
+  lab1.tool = tool;
+  lab1.pendingCable = null;
+  renderView();
+}
+
+function setLab1View(mode) {
+  lab1.viewMode = mode;
+  lab1.pendingCable = null;
+  renderView();
+}
+
+function setLab1Sim(state) {
+  lab1.simMode = state;
+  renderView();
+}
+
+function resetLab1() {
+  lab1 = createInitialLab1State();
+  renderView();
+}
+
+function closePortPicker() {
+  const host = document.getElementById('port-picker-host');
+  if (host) host.innerHTML = '';
+}
+
+function onLab1DeviceClick(event, devId) {
+  event.stopPropagation();
+  const dev = lab1.devices[devId];
+
+  if (lab1.tool === 'select') {
+    openLab1DeviceModal(devId);
+    return;
+  }
+
+  if (lab1.tool === 'straight' || lab1.tool === 'crossover') {
+    // Nếu thiết bị chỉ có 1 cổng (PC) và cổng đó chưa dùng -> chọn luôn
+    if (dev.ports.length === 1) {
+      if (isPortUsed(devId, dev.ports[0])) {
+        alert(`${devId} (${dev.ports[0]}) đã được cắm cáp! Hãy dùng công cụ "Xóa cáp" nếu muốn nối lại.`);
+        return;
+      }
+      selectPortForCable(devId, dev.ports[0]);
+      return;
+    }
+
+    // Hiện menu chọn cổng cho Switch0 / Hub0
+    const wrap = document.getElementById('lab1-canvas-wrap').getBoundingClientRect();
+    const left = Math.min(Math.max(event.clientX - wrap.left + 8, 10), wrap.width - 175);
+    const top = Math.min(Math.max(event.clientY - wrap.top - 10, 10), wrap.height - 155);
+    const host = document.getElementById('port-picker-host');
+    host.innerHTML = `
+      <div class="port-picker" style="left:${left}px; top:${top}px;" onclick="event.stopPropagation()">
+        <div class="port-picker-title">Chọn cổng trên ${devId}</div>
+        ${dev.ports.map(p => {
+          const used = isPortUsed(devId, p);
+          return `<button class="port-opt" ${used ? 'disabled' : ''} onclick="selectPortForCable('${devId}', '${p}')">${p} ${used ? '(Đã dùng)' : ''}</button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+}
+
+function selectPortForCable(devId, port) {
+  closePortPicker();
+  if (!lab1.pendingCable) {
+    lab1.pendingCable = { devId, port };
+    renderView();
+    return;
+  }
+
+  if (lab1.pendingCable.devId === devId) {
+    alert('Không thể nối cáp vào chính cùng một thiết bị!');
+    lab1.pendingCable = null;
+    renderView();
+    return;
+  }
+
+  const d1 = lab1.devices[lab1.pendingCable.devId];
+  const d2 = lab1.devices[devId];
+  const up = isCableLinkUp(d1.type, d2.type, lab1.tool);
+
+  lab1.cables.push({
+    id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    from: d1.id,
+    fromPort: lab1.pendingCable.port,
+    to: d2.id,
+    toPort: port,
+    type: lab1.tool,
+    up
+  });
+
+  lab1.pendingCable = null;
+  renderView();
+}
+
+function onLab1CableClick(cableId) {
+  if (lab1.tool !== 'delete') return;
+  lab1.cables = lab1.cables.filter(c => c.id !== cableId);
+  renderView();
+}
+
+// ==================== SIMULATION MODE (SWITCH VS HUB) ====================
+function runLab1Simulation() {
+  if (lab1.simRunning) return;
+  const pc0 = lab1.devices.PC0;
+  const pc3 = lab1.devices.PC3;
+  const path = findReachablePath('PC0', 'PC3');
+
+  if (!path) {
+    lab1.simLog = '❌ Không thể mô phỏng: Chưa có đường kết nối thông (đèn xanh) từ PC0 đến PC3. Hãy kiểm tra lại dây cáp!';
+    renderView();
+    return;
+  }
+  if (!sameSubnet(pc0.ip, pc0.mask, pc3.ip, pc3.mask)) {
+    lab1.simLog = '❌ Không thể mô phỏng: PC0 và PC3 chưa được cấu hình IP hợp lệ trong cùng subnet 192.168.1.0/24.';
+    renderView();
+    return;
+  }
+
+  lab1.simRunning = true;
+  const layer = document.getElementById('sim-packet-layer');
+  const logBox = document.getElementById('sim-log-box');
+  const pos = id => getDeviceCenter(lab1.devices[id]);
+
+  function animatePacket(fromId, toId, color, label, duration, onDone) {
+    const p1 = pos(fromId);
+    const p2 = pos(toId);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = `<rect x="-12" y="-8" width="24" height="16" rx="3" fill="${color}" stroke="#0f172a" stroke-width="1.3"/><text x="0" y="3" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${label}</text>`;
+    layer.appendChild(g);
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const x = p1.cx + (p2.cx - p1.cx) * t;
+      const y = p1.cy + (p2.cy - p1.cy) * t;
+      g.setAttribute('transform', `translate(${x}, ${y})`);
+      if (t < 1) requestAnimationFrame(frame);
+      else { g.remove(); if (onDone) onDone(); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Bước 1: PC0 -> Switch0
+  logBox.innerHTML = '<strong>Bước 1:</strong> PC0 gửi gói tin ICMP tới Switch0...';
+  animatePacket('PC0', 'Switch0', '#0284c7', 'ICMP', 850, () => {
+    // Bước 2: Switch0 -> Hub0 (KHÔNG gửi sang PC1)
+    logBox.innerHTML = '<strong>Bước 2 (Switch - Layer 2):</strong> Switch0 tra bảng MAC và chỉ chuyển tiếp gói tin sang Hub0 (<strong>PC1 không bị nhận nhầm</strong>).';
+    animatePacket('Switch0', 'Hub0', '#0284c7', 'ICMP', 950, () => {
+      // Bước 3: Hub0 phát tán ra CẢ PC2 và PC3
+      logBox.innerHTML = '<strong>Bước 3 (Hub - Layer 1):</strong> Hub0 <strong>phát tán (Broadcast)</strong> gói tin ra TẤT CẢ các cổng (cả PC2 và PC3)!';
+      const hasPc2 = lab1.cables.some(c => c.up && ((c.from === 'Hub0' && c.to === 'PC2') || (c.to === 'Hub0' && c.from === 'PC2')));
+      if (hasPc2) {
+        animatePacket('Hub0', 'PC2', '#ef4444', 'DROP', 850, null);
+      }
+      animatePacket('Hub0', 'PC3', '#16a34a', 'ICMP', 850, () => {
+        logBox.innerHTML = '<strong>Hoàn tất:</strong> PC2 hủy gói tin vì sai địa chỉ đích (gây lãng phí băng thông); PC3 nhận đúng gói tin và phản hồi ICMP Reply!';
+        lab1.simLog = logBox.innerHTML;
+        lab1.simRunning = false;
+      });
+    });
+  });
+}
+
+// ==================== POPUP THIẾT BỊ LAB 01 ====================
+function openLab1DeviceModal(devId) {
+  const dev = lab1.devices[devId];
+  activeDevice = devId;
+  activeDevType = dev.type;
+  document.getElementById('pt-modal-title').innerText = `${devId} (${dev.type}) — Cisco Packet Tracer`;
+
+  const tabsEl = document.getElementById('pt-modal-tabs');
+  if (dev.type === 'PC') {
+    tabsEl.innerHTML = `
+      <div class="pt-dtab" id="tab-phys" onclick="switchLab1DevTab('phys')">Physical</div>
+      <div class="pt-dtab active" id="tab-ip" onclick="switchLab1DevTab('ip')">IP Configuration</div>
+      <div class="pt-dtab" id="tab-cmd" onclick="switchLab1DevTab('cmd')">Command Prompt</div>
+    `;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab1DevTab('ip');
+  } else {
+    tabsEl.innerHTML = `<div class="pt-dtab active" id="tab-phys">Trạng thái cổng (${devId})</div>`;
+    document.getElementById('pt-modal').classList.add('open');
+    const body = document.getElementById('pt-modal-body');
+    const rows = dev.ports.map(p => {
+      const c = lab1.cables.find(x => (x.from === devId && x.fromPort === p) || (x.to === devId && x.toPort === p));
+      const peer = c ? (c.from === devId ? `${c.to} (${c.toPort})` : `${c.from} (${c.fromPort})`) : '—';
+      const cType = c ? (c.type === 'straight' ? 'Cáp thẳng' : 'Cáp chéo') : '—';
+      const st = !c ? 'Chưa cắm' : (c.up ? '🟢 UP' : '🔴 DOWN (Sai loại cáp)');
+      return `<tr><td><code>${p}</code></td><td>${peer}</td><td>${cType}</td><td><strong>${st}</strong></td></tr>`;
+    }).join('');
+    body.innerHTML = `
+      <div class="inst-doc">
+        <p><strong>Thiết bị:</strong> ${devId} (${dev.model}) — ${dev.type === 'Switch' ? 'Thiết bị chuyển mạch Layer 2 (hoạt động dựa trên địa chỉ MAC).' : 'Thiết bị tập trung Layer 1 (phát tán tín hiệu ra mọi cổng).'}</p>
+        <table>
+          <thead><tr><th>Cổng</th><th>Kết nối tới</th><th>Loại cáp</th><th>Trạng thái</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+function switchLab1DevTab(tab) {
+  activeTab = tab;
+  ['phys', 'ip', 'cmd'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.classList.toggle('active', t === tab);
+  });
+  const dev = lab1.devices[activeDevice];
+  const body = document.getElementById('pt-modal-body');
+
+  if (tab === 'phys') {
+    const c = lab1.cables.find(x => x.from === dev.id || x.to === dev.id);
+    const st = !c ? 'Chưa cắm cáp' : (c.up ? 'LINK UP 🟢' : 'LINK DOWN 🔴 (Sai loại cáp)');
+    body.innerHTML = `
+      <div style="background:#1e293b; color:#f8fafc; padding:18px; border-radius:6px; text-align:center;">
+        <div style="font-weight:700; margin-bottom:10px;">Physical View — ${dev.id}</div>
+        <div style="background:#0f172a; border:2px solid #475569; padding:14px; border-radius:4px; font-family:monospace;">
+          [POWER: ON 🟢] &nbsp;&nbsp; [FastEthernet0: ${st}] &nbsp;&nbsp; [MAC: ${dev.mac}]
+        </div>
+      </div>
+    `;
+  } else if (tab === 'ip') {
+    body.innerHTML = `
+      <div class="ip-form">
+        <h3 style="margin-bottom:12px; color:#0f172a;">Cấu hình IP tĩnh — ${dev.id} (FastEthernet0)</h3>
+        <div class="ip-row">
+          <label><strong>IPv4 Address:</strong></label>
+          <input id="in-ip" value="${escapeHtml(dev.ip)}" placeholder="vd: 192.168.1.1">
+        </div>
+        <div class="ip-row">
+          <label><strong>Subnet Mask:</strong></label>
+          <input id="in-mask" value="${escapeHtml(dev.mask)}" placeholder="vd: 255.255.255.0">
+        </div>
+        <div class="ip-row">
+          <label>Default Gateway:</label>
+          <input id="in-gw" value="${escapeHtml(dev.gw)}" placeholder="(Không bắt buộc ở Lab 1)">
+        </div>
+        <button class="btn-primary" onclick="saveLab1PcIp()">Lưu cấu hình IP</button>
+        <div class="status-msg" id="ip-save-msg"></div>
+      </div>
+    `;
+  } else if (tab === 'cmd') {
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="pc-cmd-scroll">${escapeHtml(dev.cmdLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">C:\\&gt;</span>
+          <input id="pc-cmd-in" onkeydown="if(event.key==='Enter') execLab1PcCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('pc-cmd-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('pc-cmd-in').focus();
+  }
+}
+
+function saveLab1PcIp() {
+  const dev = lab1.devices[activeDevice];
+  const ip = document.getElementById('in-ip').value.trim();
+  const mask = document.getElementById('in-mask').value.trim();
+  const gw = document.getElementById('in-gw').value.trim();
+  const msg = document.getElementById('ip-save-msg');
+
+  if (!isValidIPv4(ip)) {
+    msg.style.color = '#dc2626';
+    msg.innerText = '❌ Địa chỉ IPv4 không hợp lệ.';
+    return;
+  }
+  if (!isValidIPv4(mask)) {
+    msg.style.color = '#dc2626';
+    msg.innerText = '❌ Subnet Mask không hợp lệ.';
+    return;
+  }
+  // Kiểm tra trùng IP với PC khác
+  const dup = Object.values(lab1.devices).find(d => d.type === 'PC' && d.id !== dev.id && d.ip === ip);
+  if (dup) {
+    msg.style.color = '#dc2626';
+    msg.innerText = `❌ Trùng địa chỉ IP với ${dup.id}!`;
+    return;
+  }
+
+  dev.ip = ip;
+  dev.mask = mask;
+  dev.gw = gw;
+  msg.style.color = '#16a34a';
+  msg.innerText = `✅ Đã lưu IP ${ip} / ${mask} cho ${dev.id}.`;
+  renderView();
+}
+
+function execLab1PcCmd(raw) {
+  const cmd = raw.trim();
+  if (!cmd) return;
+  const dev = lab1.devices[activeDevice];
+  const lower = cmd.toLowerCase();
+  let out = '';
+
+  if (lower === 'cls' || lower === 'clear') {
+    dev.cmdLog = 'C:\\> ';
+    switchLab1DevTab('cmd');
+    return;
+  } else if (lower === 'help') {
+    out = 'Các lệnh hỗ trợ trên PC:\n  ping <ip>   : Kiểm tra kết nối ICMP tới địa chỉ IP đích\n  arp -a      : Xem bảng ánh xạ IP - MAC hiện tại\n  ipconfig    : Xem cấu hình IP, Subnet Mask, MAC của máy\n  cls         : Xóa màn hình';
+  } else if (lower === 'ipconfig') {
+    out = `FastEthernet0 Connection:\n   Physical Address............: ${dev.mac}\n   IPv4 Address................: ${dev.ip || '(Chưa cấu hình)'}\n   Subnet Mask.................: ${dev.mask || '(Chưa cấu hình)'}\n   Default Gateway.............: ${dev.gw || '0.0.0.0'}`;
+  } else if (lower === 'arp -a') {
+    const entries = Object.entries(dev.arp);
+    if (entries.length === 0) {
+      out = 'No ARP Entries Found.';
+    } else {
+      out = `Interface: ${dev.ip} --- 0x1\n  Internet Address      Physical Address      Type\n` +
+        entries.map(([ip, mac]) => `  ${ip.padEnd(20)}  ${mac.padEnd(20)}  dynamic`).join('\n');
+      if (dev.id === 'PC0') lab1.tasksDone.arpChecked = true;
+    }
+  } else if (lower.startsWith('ping ')) {
+    const targetIp = cmd.split(/\s+/)[1];
+    if (!isValidIPv4(targetIp)) {
+      out = `Ping request could not find host ${targetIp}. Please check the name and try again.`;
+    } else if (!isValidIPv4(dev.ip) || !isValidIPv4(dev.mask)) {
+      out = `Pinging ${targetIp} with 32 bytes of data:\nPING: transmit failed. General failure (Chưa cấu hình IP cho ${dev.id}).`;
+    } else if (targetIp === dev.ip) {
+      out = `Pinging ${targetIp} with 32 bytes of data:\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\n\nPing statistics for ${targetIp}:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+    } else {
+      const targetDev = Object.values(lab1.devices).find(d => d.type === 'PC' && d.ip === targetIp);
+      const path = targetDev ? findReachablePath(dev.id, targetDev.id) : null;
+      const inSameNet = targetDev ? sameSubnet(dev.ip, dev.mask, targetDev.ip, targetDev.mask) : false;
+
+      if (targetDev && path && inSameNet) {
+        dev.arp[targetDev.ip] = targetDev.mac;
+        targetDev.arp[dev.ip] = dev.mac;
+        out = `Pinging ${targetIp} with 32 bytes of data:\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\nReply from ${targetIp}: bytes=32 time<1ms TTL=128\n\nPing statistics for ${targetIp}:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+        lab1.pduHistory.push({ ok: true, src: dev.id, dst: targetDev.id, type: 'ICMP/ARP', note: `Thông mạng (${path.join(' → ')})` });
+        if (dev.id === 'PC0' && targetDev.id === 'PC3' && targetIp === '192.168.1.4') {
+          lab1.tasksDone.pingPc0ToPc3 = true;
+        }
+      } else {
+        let reason = !targetDev ? 'Không tìm thấy thiết bị có IP này' : (!path ? 'Đứt kết nối hoặc sai loại cáp' : 'Khác Subnet Mask');
+        out = `Pinging ${targetIp} with 32 bytes of data:\nRequest timed out.\nRequest timed out.\nRequest timed out.\nRequest timed out.\n\nPing statistics for ${targetIp}:\n    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)`;
+        lab1.pduHistory.push({ ok: false, src: dev.id, dst: targetIp, type: 'ICMP', note: reason });
+      }
+    }
+  } else {
+    out = `'${cmd}' is not recognized as an internal or external command. Gõ "help" để xem lệnh hợp lệ.`;
+  }
+
+  dev.cmdLog += `${cmd}\n${out}\n\nC:\\> `;
+  renderView();
+  switchLab1DevTab('cmd');
+}
+
+// ==================== BẢNG ĐĂNG KÝ LAB DÙNG CHUNG CHO ACTIVITY WIZARD ====================
+function getLab1InstructionsHtml() {
+  return `
+    <div class="inst-doc">
+      <h2>Bảng địa chỉ</h2>
+      <table>
+        <thead><tr><th>Thiết bị</th><th>Giao diện</th><th>Địa chỉ IP</th><th>Subnet Mask</th><th>Kết nối tới</th><th>Loại cáp</th></tr></thead>
+        <tbody>
+          <tr><td>PC0</td><td>Fa0</td><td>192.168.1.1</td><td>255.255.255.0</td><td>Switch0 (Fa0/1)</td><td>Cáp thẳng</td></tr>
+          <tr><td>PC1</td><td>Fa0</td><td>192.168.1.2</td><td>255.255.255.0</td><td>Switch0 (Fa0/2)</td><td>Cáp thẳng</td></tr>
+          <tr><td>PC2</td><td>Fa0</td><td>192.168.1.3</td><td>255.255.255.0</td><td>Hub0 (Port1)</td><td>Cáp thẳng</td></tr>
+          <tr><td>PC3</td><td>Fa0</td><td>192.168.1.4</td><td>255.255.255.0</td><td>Hub0 (Port2)</td><td>Cáp thẳng</td></tr>
+          <tr><td>Switch0</td><td>Fa0/3</td><td>N/A</td><td>N/A</td><td>Hub0 (Port0)</td><td>Cáp chéo</td></tr>
+        </tbody>
+      </table>
+      <h2>Nội dung thực hành</h2>
+      <h3>Phần 1 &amp; 2: Kết nối thiết bị</h3>
+      <p>• Dùng <strong>Cáp thẳng (Copper Straight-Through)</strong> nối PC0, PC1 tới Switch0 (Fa0/1, Fa0/2) và PC2, PC3 tới Hub0 (Port1, Port2).<br>
+         • Dùng <strong>Cáp chéo (Copper Cross-Over)</strong> nối Switch0 (Fa0/3) tới Hub0 (Port0). Đúng cáp đèn sẽ sáng xanh.</p>
+      <h3>Phần 3 &amp; 4: Cấu hình IP &amp; Kiểm tra kết nối</h3>
+      <p>• Đặt IP tĩnh cho PC0–PC3 theo bảng địa chỉ (subnet <code>192.168.1.0/24</code>).<br>
+         • Mở Command Prompt trên PC0, chạy <code>ping 192.168.1.4</code> và sau đó chạy <code>arp -a</code> để xem bảng ánh xạ IP–MAC.</p>
+      <h3>Phần 5 &amp; 6: Simulation &amp; Physical View</h3>
+      <p>• Bật chế độ <strong>Simulation</strong> (góc phải dưới) để quan sát Switch (unicast) vs Hub (broadcast).<br>
+         • Chuyển sang <strong>Physical</strong> (góc trái trên) để quan sát tủ Rack và phòng lab.</p>
+    </div>
+  `;
+}
+
+// Sau này thêm Lab 4, 5, 6 chỉ cần thêm đúng 1 dòng vào đây!
+function getLabRegistry(labNum) {
+  const registry = {
+    1: { title: 'Lab 01: Thiết kế LAN cơ bản với Switch và Hub', getInst: getLab1InstructionsHtml, evaluate: evaluateLab1 },
+    2: { title: 'Lab 02: Phân hoạch IP (VLSM), Định tuyến tĩnh & Bảo mật', getInst: getLab2InstructionsHtml, evaluate: evaluateLab2 },
+    3: { title: 'Lab 03: Triển khai & Quản trị Hạ tầng IPv6 Nâng cao', getInst: getLab3InstructionsHtml, evaluate: evaluateLab3 },
+    4: { title: 'Lab 04: Phân Tích TCP & UDP - Thử Thách Cấu Hình Mạng', getInst: getLab4InstructionsHtml, evaluate: evaluateLab4 },
+    5: { title: 'Lab 05: Cấu hình Dịch vụ Tầng Ứng dụng (DHCP, HTTP/HTTPS, DNS)', getInst: getLab5InstructionsHtml, evaluate: evaluateLab5 }
+  };
+  return registry[labNum] || {
+    title: `Lab 0${labNum}`,
+    getInst: () => '<div class="inst-doc"><p>Chưa có đề bài cho Lab này.</p></div>',
+    evaluate: () => ({ items: [], passed: 0, total: 0, percent: 0 })
+  };
+}
+
+function openWizardModal(tab) {
+  const cfg = getLabRegistry(currentLab);
+  document.getElementById('wizard-modal-title').innerText = `🧙‍♂️ Activity Wizard — ${cfg.title}`;
+  document.getElementById('wizard-modal').classList.add('open');
+  switchWizardTab(tab || 'inst');
+}
+
+function closeWizardModal() {
+  document.getElementById('wizard-modal').classList.remove('open');
+}
+
+function switchWizardTab(tab) {
+  document.getElementById('wtab-inst').classList.toggle('active', tab === 'inst');
+  document.getElementById('wtab-score').classList.toggle('active', tab === 'score');
+  const body = document.getElementById('wizard-modal-body');
+  const cfg = getLabRegistry(currentLab);
+
+  if (tab === 'inst') {
+    body.innerHTML = cfg.getInst();
+  } else {
+    const score = cfg.evaluate();
+    if (score.percent < 100) {
+      body.innerHTML = `
+        <div class="inst-doc">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Tiến độ làm bài hiện tại — Lab 0${currentLab}</strong>
+            <span style="font-size:16px; font-weight:800; color:#0284c7;">${score.percent}% (${score.passed}/${score.total} tiêu chí)</span>
+          </div>
+          <div class="rubric-bar"><div class="rubric-fill" style="width:${score.percent}%;"></div></div>
+          <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; padding:28px 20px; text-align:center; margin-top:16px;">
+            <div style="font-size:32px; margin-bottom:8px;">🔒</div>
+            <h3 style="margin:0 0 6px; color:#0f172a;">Chi tiết tiêu chí chấm điểm đang được ẩn</h3>
+            <p style="font-size:13px; color:#475569; margin:0;">
+              Để rèn luyện tư duy tự học, bảng tiêu chí chi tiết sẽ chỉ mở khóa khi bạn hoàn thành <strong>100%</strong> yêu cầu bài Lab.<br>
+              Hãy đối chiếu lại tab <strong>Đề bài (Instructions)</strong> để kiểm tra các bước còn thiếu nhé!
+            </p>
+          </div>
+        </div>
+      `;
+    } else {
+      body.innerHTML = `
+        <div class="inst-doc">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Lab 0${currentLab}</strong>
+            <span style="font-size:16px; font-weight:800; color:#16a34a;">100% (${score.passed}/${score.total} tiêu chí)</span>
+          </div>
+          <div class="rubric-bar"><div class="rubric-fill" style="width:100%;"></div></div>
+          <table>
+            <thead><tr><th>#</th><th style="text-align:left;">Tiêu chí chấm điểm</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              ${score.items.map((it, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td style="text-align:left;">${it.name}</td>
+                  <td><span class="badge-pass">Đạt</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+  }
+}
+
+function closePtModal() {
+  document.getElementById('pt-modal').classList.remove('open');
+}
+
+// ==================== KHUNG CHỜ LAB 02 - 06 (SẼ NẠP CHI TIẾT TIẾP) ====================
+function renderPlaceholderLab(container, num, title, desc) {
+  container.innerHTML = `
+    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:36px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+      <div style="font-size:36px; margin-bottom:10px;">🛠️</div>
+      <h2 style="font-size:18px; color:#0f172a; margin-bottom:8px;">Lab 0${num}: ${title}</h2>
+      <p style="font-size:13.5px; color:#475569; max-width:560px; margin:0 auto;">${desc}</p>
+      <p style="font-size:12px; color:#0284c7; margin-top:14px; font-weight:600;">Sẵn sàng nạp sơ đồ & Assessment Tree từ bạn để hoàn thiện tương tự Lab 01.</p>
+    </div>
+  `;
+}
+
+// ==================== TRẠNG THÁI LÕI LAB 02 (VLSM, STATIC ROUTE, SSH/TELNET) ====================
+function createInitialLab2State() {
+  const makeRouter = (id, x, y, ifList) => {
+    const ifs = {};
+    ifList.forEach(n => { ifs[n] = { ip: '', mask: '', up: false }; });
+    return {
+      id, type: 'Router', model: '2911', x, y,
+      hostname: 'Router', enableSecret: '', domainName: '', rsaKey: false,
+      users: {}, // { admin: 'admin123' }
+      console: { password: '', login: false },
+      vty: { password: '', loginMode: '', transport: '' }, // loginMode: 'login' | 'local', transport: 'ssh' | 'telnet' | 'all'
+      ifs,
+      routes: [], // { net, mask, nextHop }
+      cliMode: 'user', // user | priv | config | if | line
+      curIf: '', curLine: '',
+      cliLog: `Cisco IOS Software, C2900 Software (C2900-UNIVERSALK9-M)\nPress RETURN to get started!\n\nRouter> `
+    };
+  };
+
+  const makePc = (id, x, y) => ({
+    id, type: 'PC', x, y, ip: '', mask: '', gw: '',
+    cmdLog: `Cisco Packet Tracer PC Command Line 1.0\nGõ "help" để xem lệnh (ping, ipconfig, ssh -l <user> <ip>, telnet <ip>, cls).\n\nC:\\> `,
+    remoteSession: null // { type: 'ssh'|'telnet', target: 'R1'|'R2', step: 'pass' }
+  });
+
+  return {
+    devices: {
+      PC0: makePc('PC0', 60, 80),
+      'PC-Admin': makePc('PC-Admin', 210, 80),
+      PC1: makePc('PC1', 460, 80),
+      PC2: makePc('PC2', 740, 80),
+      Switch1: { id: 'Switch1', type: 'Switch', model: '2960-24TT', x: 135, y: 215 },
+      Switch2: { id: 'Switch2', type: 'Switch', model: '2960-24TT', x: 460, y: 215 },
+      Switch3: { id: 'Switch3', type: 'Switch', model: '2960-24TT', x: 700, y: 215 },
+      R1: makeRouter('R1', 260, 335, ['Gi0/0', 'Gi0/1']),
+      R2: makeRouter('R2', 520, 335, ['Gi0/0', 'Gi0/1', 'Gi0/2'])
+    },
+    pduHistory: [],
+    tasksDone: { sshR1: false, telnetR2: false }
+  };
+}
+
+let lab2 = createInitialLab2State();
+
+function resetLab2() {
+  lab2 = createInitialLab2State();
+  renderView();
+}
+
+function lab2RouterPrompt(r) {
+  const h = r.hostname || 'Router';
+  if (r.cliMode === 'user') return `${h}>`;
+  if (r.cliMode === 'priv') return `${h}#`;
+  if (r.cliMode === 'config') return `${h}(config)#`;
+  if (r.cliMode === 'if') return `${h}(config-if)#`;
+  if (r.cliMode === 'line') return `${h}(config-line)#`;
+  return `${h}#`;
+}
+
+function normalizeIfName(raw) {
+  const s = raw.toLowerCase().replace(/\s+/g, '');
+  if (s === 'g0/0' || s === 'gi0/0' || s === 'gig0/0' || s === 'gigabitethernet0/0') return 'Gi0/0';
+  if (s === 'g0/1' || s === 'gi0/1' || s === 'gig0/1' || s === 'gigabitethernet0/1') return 'Gi0/1';
+  if (s === 'g0/2' || s === 'gi0/2' || s === 'gig0/2' || s === 'gigabitethernet0/2') return 'Gi0/2';
+  return null;
+}
+
+function networkOf(ip, mask) {
+  if (!isValidIPv4(ip) || !isValidIPv4(mask)) return '';
+  const n = (ipToInt(ip) & ipToInt(mask)) >>> 0;
+  return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+}
+
+// Kiểm tra định tuyến thực tế giữa 2 thiết bị trong Lab 2
+function canLab2Reach(srcPcId, dstIp) {
+  const src = lab2.devices[srcPcId];
+  if (!isValidIPv4(src.ip) || !isValidIPv4(src.mask)) return { ok: false, reason: `${srcPcId} chưa cấu hình IP` };
+
+  const r1 = lab2.devices.R1;
+  const r2 = lab2.devices.R2;
+  const srcOnR1 = (srcPcId === 'PC0' || srcPcId === 'PC-Admin');
+  const srcRouter = srcOnR1 ? r1 : r2;
+  const srcIfName = srcOnR1 ? 'Gi0/0' : (srcPcId === 'PC1' ? 'Gi0/0' : 'Gi0/2');
+  const srcIf = srcRouter.ifs[srcIfName];
+
+  // 1. Kiểm tra nếu đích là PC cùng LAN
+  const allPcs = ['PC0', 'PC-Admin', 'PC1', 'PC2'].map(id => lab2.devices[id]);
+  const dstPc = allPcs.find(p => p.ip === dstIp);
+  if (dstPc) {
+    const sameLan = (srcPcId === 'PC0' && dstPc.id === 'PC-Admin') || (srcPcId === 'PC-Admin' && dstPc.id === 'PC0');
+    if (sameLan && sameSubnet(src.ip, src.mask, dstPc.ip, dstPc.mask)) return { ok: true, target: dstPc.id };
+  }
+
+  // 2. Cần đi qua Default Gateway
+  if (!srcIf.up || !isValidIPv4(srcIf.ip)) return { ok: false, reason: `Cổng ${srcRouter.id} ${srcIfName} chưa bật hoặc chưa đặt IP` };
+  if (src.gw !== srcIf.ip || !sameSubnet(src.ip, src.mask, srcIf.ip, srcIf.mask)) {
+    return { ok: false, reason: `Default Gateway của ${srcPcId} không khớp ${srcRouter.id} (${srcIfName})` };
+  }
+
+  // Đích là chính cổng của Router cùng phía
+  if (Object.values(srcRouter.ifs).some(i => i.up && i.ip === dstIp)) return { ok: true, target: srcRouter.id };
+
+  // 3. Nếu cả 2 cùng thuộc R2 (PC1 <-> PC2)
+  if (dstPc && !srcOnR1 && (dstPc.id === 'PC1' || dstPc.id === 'PC2')) {
+    const dIf = r2.ifs[dstPc.id === 'PC1' ? 'Gi0/0' : 'Gi0/2'];
+    if (dIf.up && dstPc.gw === dIf.ip && sameSubnet(dstPc.ip, dstPc.mask, dIf.ip, dIf.mask)) return { ok: true, target: dstPc.id };
+    return { ok: false, reason: `Cổng hoặc Gateway phía ${dstPc.id} chưa đúng` };
+  }
+
+  // 4. Đi qua đường WAN R1 <-> R2
+  const wanOk = r1.ifs['Gi0/1'].up && r2.ifs['Gi0/1'].up &&
+                sameSubnet(r1.ifs['Gi0/1'].ip, r1.ifs['Gi0/1'].mask, r2.ifs['Gi0/1'].ip, r2.ifs['Gi0/1'].mask);
+  if (!wanOk) return { ok: false, reason: 'Đường WAN (Gi0/1) giữa R1 và R2 chưa thông' };
+
+  const otherRouter = srcOnR1 ? r2 : r1;
+  const hasRouteTo = (router, ipTarget, expectedNextHop) =>
+    router.routes.some(rt => rt.nextHop === expectedNextHop && networkOf(ipTarget, rt.mask) === rt.net);
+
+  // Đích là cổng của Router bên kia
+  if (Object.values(otherRouter.ifs).some(i => i.up && i.ip === dstIp)) {
+    const goOk = hasRouteTo(srcRouter, dstIp, otherRouter.ifs['Gi0/1'].ip) || dstIp === otherRouter.ifs['Gi0/1'].ip;
+    const backOk = hasRouteTo(otherRouter, src.ip, srcRouter.ifs['Gi0/1'].ip);
+    if (goOk && backOk) return { ok: true, target: otherRouter.id };
+    return { ok: false, reason: 'Thiếu Static Route chiều đi hoặc chiều về' };
+  }
+
+  // Đích là PC bên kia Router
+  if (dstPc) {
+    const dstOnR1 = (dstPc.id === 'PC0' || dstPc.id === 'PC-Admin');
+    const dstIf = (dstOnR1 ? r1 : r2).ifs[dstOnR1 ? 'Gi0/0' : (dstPc.id === 'PC1' ? 'Gi0/0' : 'Gi0/2')];
+    if (!dstIf.up || dstPc.gw !== dstIf.ip || !sameSubnet(dstPc.ip, dstPc.mask, dstIf.ip, dstIf.mask)) {
+      return { ok: false, reason: `Cấu hình IP/Gateway phía ${dstPc.id} chưa đúng` };
+    }
+    const goOk = hasRouteTo(srcRouter, dstPc.ip, otherRouter.ifs['Gi0/1'].ip);
+    const backOk = hasRouteTo(otherRouter, src.ip, srcRouter.ifs['Gi0/1'].ip);
+    if (goOk && backOk) return { ok: true, target: dstPc.id };
+    return { ok: false, reason: 'Thiếu Static Route trên R1 hoặc R2' };
+  }
+
+  return { ok: false, reason: 'Không tìm thấy thiết bị đích' };
+}
+
+// ==================== CHẤM ĐIỂM TỰ ĐỘNG LAB 02 (ASSESSMENT TREE) ====================
+function evaluateLab2() {
+  const d = lab2.devices;
+  const r1 = d.R1, r2 = d.R2;
+  const hasRt = (r, net, mask, nh) => r.routes.some(x => x.net === net && x.mask === mask && x.nextHop === nh);
+
+  const items = [
+    { name: 'PC0: IP 192.168.20.2 / 255.255.255.128 / GW 192.168.20.1', pass: d.PC0.ip === '192.168.20.2' && d.PC0.mask === '255.255.255.128' && d.PC0.gw === '192.168.20.1' },
+    { name: 'PC-Admin: IP 192.168.20.3 / 255.255.255.128 / GW 192.168.20.1', pass: d['PC-Admin'].ip === '192.168.20.3' && d['PC-Admin'].mask === '255.255.255.128' && d['PC-Admin'].gw === '192.168.20.1' },
+    { name: 'PC1: IP 192.168.20.130 / 255.255.255.192 / GW 192.168.20.129', pass: d.PC1.ip === '192.168.20.130' && d.PC1.mask === '255.255.255.192' && d.PC1.gw === '192.168.20.129' },
+    { name: 'PC2: IP 192.168.20.194 / 255.255.255.224 / GW 192.168.20.193', pass: d.PC2.ip === '192.168.20.194' && d.PC2.mask === '255.255.255.224' && d.PC2.gw === '192.168.20.193' },
+    { name: 'R1: Hostname R1, Enable Secret "cisco", Console password "cisco" + login', pass: r1.hostname === 'R1' && r1.enableSecret === 'cisco' && r1.console.password === 'cisco' && r1.console.login },
+    { name: 'R1: Cổng Gi0/0 (192.168.20.1/25) & Gi0/1 (192.168.20.225/30) đều UP', pass: r1.ifs['Gi0/0'].up && r1.ifs['Gi0/0'].ip === '192.168.20.1' && r1.ifs['Gi0/0'].mask === '255.255.255.128' && r1.ifs['Gi0/1'].up && r1.ifs['Gi0/1'].ip === '192.168.20.225' && r1.ifs['Gi0/1'].mask === '255.255.255.252' },
+    { name: 'R1: Cấu hình SSH (domain lab.com, user admin/admin123, vty login local & transport input ssh)', pass: r1.domainName === 'lab.com' && r1.users.admin === 'admin123' && r1.vty.loginMode === 'local' && r1.vty.transport === 'ssh' },
+    { name: 'R1: Static Route đến LAN 2 (.128/26) & LAN 3 (.192/27) qua 192.168.20.226', pass: hasRt(r1, '192.168.20.128', '255.255.255.192', '192.168.20.226') && hasRt(r1, '192.168.20.192', '255.255.255.224', '192.168.20.226') },
+    { name: 'R2: Hostname R2, Enable Secret "cisco", Console password "cisco" + login', pass: r2.hostname === 'R2' && r2.enableSecret === 'cisco' && r2.console.password === 'cisco' && r2.console.login },
+    { name: 'R2: Cổng Gi0/0 (.129/26), Gi0/1 (.226/30), Gi0/2 (.193/27) đều UP', pass: r2.ifs['Gi0/0'].up && r2.ifs['Gi0/0'].ip === '192.168.20.129' && r2.ifs['Gi0/0'].mask === '255.255.255.192' && r2.ifs['Gi0/1'].up && r2.ifs['Gi0/1'].ip === '192.168.20.226' && r2.ifs['Gi0/1'].mask === '255.255.255.252' && r2.ifs['Gi0/2'].up && r2.ifs['Gi0/2'].ip === '192.168.20.193' && r2.ifs['Gi0/2'].mask === '255.255.255.224' },
+    { name: 'R2: Cấu hình Telnet (vty password telnet123, login, transport input telnet)', pass: r2.vty.password === 'telnet123' && r2.vty.loginMode === 'login' && r2.vty.transport === 'telnet' },
+    { name: 'R2: Static Route về LAN 1 (192.168.20.0/25) qua 192.168.20.225', pass: hasRt(r2, '192.168.20.0', '255.255.255.128', '192.168.20.225') },
+    { name: 'Kiểm tra: SSH thành công từ PC-Admin vào R1 & Telnet từ PC1 vào R2', pass: lab2.tasksDone.sshR1 && lab2.tasksDone.telnetR2 }
+  ];
+
+  const passed = items.filter(i => i.pass).length;
+  return { items, passed, total: items.length, percent: Math.round((passed / items.length) * 100) };
+}
+
+// ==================== RENDER SƠ ĐỒ LAB 02 ====================
+function renderLab2(container) {
+  const score = evaluateLab2();
+  const d = lab2.devices;
+  const r1 = d.R1, r2 = d.R2;
+
+  const link = (a, b, up, dashed, label) => {
+    const p1 = { cx: a.x + 28, cy: a.y + 22 };
+    const p2 = { cx: b.x + 28, cy: b.y + 22 };
+    const d1x = p1.cx + (p2.cx - p1.cx) * 0.18, d1y = p1.cy + (p2.cy - p1.cy) * 0.18;
+    const d2x = p2.cx - (p2.cx - p1.cx) * 0.18, d2y = p2.cy - (p2.cy - p1.cy) * 0.18;
+    const mx = (p1.cx + p2.cx) / 2, my = (p1.cy + p2.cy) / 2;
+    const col = up ? '#22c55e' : '#ef4444';
+    return `
+      <line x1="${p1.cx}" y1="${p1.cy}" x2="${p2.cx}" y2="${p2.cy}" stroke="#111827" stroke-width="2.2" ${dashed ? 'stroke-dasharray="7 5"' : ''}/>
+      <circle cx="${d1x}" cy="${d1y}" r="4.5" fill="${col}" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="${d2x}" cy="${d2y}" r="4.5" fill="${col}" stroke="#0f172a" stroke-width="1"/>
+      ${label ? `<rect x="${mx - 42}" y="${my - 9}" width="84" height="16" rx="3" fill="#fff" stroke="#cbd5e1"/><text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${label}</text>` : ''}
+    `;
+  };
+
+  const routerIcon = (r) => `
+    <g class="pt-node" transform="translate(${r.x}, ${r.y})" onclick="openLab2DeviceModal('${r.id}')">
+      <ellipse cx="28" cy="22" rx="26" ry="15" fill="#1d70b8" stroke="#0f3d68" stroke-width="1.8"/>
+      <path d="M28 7v30M13 13l30 18M43 13L13 31" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <text x="28" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${r.id} (${r.hostname})</text>
+      <text x="28" y="65" text-anchor="middle" font-size="10" fill="#475569"></text>
+    </g>
+  `;
+
+  const swIcon = (s) => `
+    <g class="pt-node" transform="translate(${s.x}, ${s.y})">
+      <polygon points="4,12 52,12 60,20 12,20" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+      <rect x="4" y="20" width="48" height="16" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+      <polygon points="52,12 60,20 60,36 52,28" fill="#0369a1" stroke="#0369a1" stroke-width="1.5"/>
+      <text x="32" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${s.id}</text>
+    </g>
+  `;
+
+  const pcIcon = (p) => `
+    <g class="pt-node" transform="translate(${p.x}, ${p.y})" onclick="openLab2DeviceModal('${p.id}')">
+      <rect x="10" y="4" width="36" height="24" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+      <rect x="14" y="8" width="28" height="16" fill="#e0f2fe"/>
+      <rect x="6" y="30" width="44" height="7" rx="1" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+      <text x="28" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${p.id}</text>
+      <text x="28" y="64" text-anchor="middle" font-size="10" fill="${p.ip ? '#0369a1' : '#94a3b8'}" font-weight="600">${p.ip || 'Chưa đặt IP'}</text>
+    </g>
+  `;
+
+  container.innerHTML = `
+    <div class="pt-frame">
+      <div class="pt-menu">
+        <div><span>File</span><span>Edit</span><span>Options</span><span>View</span><span>Tools</span><span>Window</span><span>Help</span></div>
+        <div><strong>Cisco Packet Tracer</strong> — Lab 02: Phân hoạch IP (VLSM), Định tuyến tĩnh &amp; SSH/Telnet</div>
+      </div>
+
+      <div class="pt-iconbar">
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('inst')">📄 Đề bài Lab 02</button>
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('score')">✅ Chấm điểm: <strong>${score.percent}%</strong> (${score.passed}/${score.total})</button>
+        <span style="font-size:12px; color:#334155;">👉 Bấm vào <strong>PC</strong> để đặt IP/Gateway/Ping/SSH/Telnet • Bấm vào <strong>R1 / R2</strong> để cấu hình Cisco IOS CLI</span>
+        <button class="pt-tool-btn" style="margin-left:auto;" onclick="resetLab2()">🔄 Làm lại Lab 02</button>
+      </div>
+
+      <div class="pt-logical-canvas">
+        <svg viewBox="0 0 920 455" width="100%" height="100%">
+          <rect x="330" y="14" width="190" height="26" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="425" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">Mạng gốc: 192.168.20.0/24</text>
+
+          ${link(d.PC0, d.Switch1, true, false, '')}
+          ${link(d['PC-Admin'], d.Switch1, true, false, '')}
+          ${link(d.Switch1, r1, r1.ifs['Gi0/0'].up, false, 'LAN 1 (100h)')}
+          ${link(r1, r2, r1.ifs['Gi0/1'].up && r2.ifs['Gi0/1'].up, true, 'WAN (2h)')}
+          ${link(r2, d.Switch2, r2.ifs['Gi0/0'].up, false, 'LAN 2 (50h)')}
+          ${link(d.Switch2, d.PC1, true, false, '')}
+          ${link(r2, d.Switch3, r2.ifs['Gi0/2'].up, false, 'LAN 3 (20h)')}
+          ${link(d.Switch3, d.PC2, true, false, '')}
+
+          ${pcIcon(d.PC0)}${pcIcon(d['PC-Admin'])}${pcIcon(d.PC1)}${pcIcon(d.PC2)}
+          ${swIcon(d.Switch1)}${swIcon(d.Switch2)}${swIcon(d.Switch3)}
+          ${routerIcon(r1)}${routerIcon(r2)}
+        </svg>
+
+        <div class="pt-wizard-badge" onclick="openWizardModal('score')">
+          <div style="font-size:24px;">🧙‍♂️</div>
+          <span>Activity Wizard<br><span style="color:${score.percent === 100 ? '#16a34a' : '#0284c7'};">Hoàn thành: ${score.percent}%</span></span>
+        </div>
+      </div>
+
+      <div class="pt-bottom-dock">
+        <div class="pt-cable-dock">
+          <span>🟢 Cổng Router đã <code>no shutdown</code></span>
+          <span>🔴 Cổng đang <code>shutdown</code></span>
+        </div>
+        <div class="pt-pdu-table">
+          <table>
+            <thead><tr><th>TT</th><th>Kết quả</th><th>Nguồn</th><th>Đích</th><th>Loại</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              ${lab2.pduHistory.length === 0
+                ? '<tr><td colspan="6" style="text-align:center; color:#64748b;">Chưa có kiểm tra nào. Hãy cấu hình VLSM, Router R1/R2 rồi Ping / SSH / Telnet từ các PC.</td></tr>'
+                : lab2.pduHistory.slice().reverse().map(p => `
+                  <tr>
+                    <td>${p.ok ? '🟢' : '🔴'}</td>
+                    <td style="font-weight:700; color:${p.ok ? '#16a34a' : '#dc2626'};">${p.ok ? 'Successful' : 'Failed'}</td>
+                    <td>${p.src}</td><td>${p.dst}</td><td>${p.type}</td><td>${p.note}</td>
+                  </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== POPUP THIẾT BỊ LAB 02 (PC & ROUTER CLI) ====================
+function openLab2DeviceModal(devId) {
+  const dev = lab2.devices[devId];
+  activeDevice = devId;
+  activeDevType = dev.type;
+  document.getElementById('pt-modal-title').innerText = `${devId} (${dev.type}) — Lab 02`;
+
+  const tabsEl = document.getElementById('pt-modal-tabs');
+  if (dev.type === 'PC') {
+    tabsEl.innerHTML = `
+      <div class="pt-dtab active" id="tab-l2-ip" onclick="switchLab2DevTab('ip')">IP Configuration</div>
+      <div class="pt-dtab" id="tab-l2-cmd" onclick="switchLab2DevTab('cmd')">Command Prompt</div>
+    `;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab2DevTab('ip');
+  } else {
+    tabsEl.innerHTML = `<div class="pt-dtab active" id="tab-l2-cli">CLI (Cisco IOS)</div>`;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab2DevTab('cli');
+  }
+}
+
+function switchLab2DevTab(tab) {
+  ['ip', 'cmd', 'cli'].forEach(t => {
+    const el = document.getElementById('tab-l2-' + t);
+    if (el) el.classList.toggle('active', t === tab);
+  });
+  const dev = lab2.devices[activeDevice];
+  const body = document.getElementById('pt-modal-body');
+
+  if (tab === 'ip') {
+    body.innerHTML = `
+      <div class="ip-form">
+        <h3 style="margin-bottom:12px;">Cấu hình IP (VLSM) — ${dev.id}</h3>
+        <div class="ip-row"><label><strong>IPv4 Address:</strong></label><input id="l2-ip" value="${escapeHtml(dev.ip)}" placeholder="192.168.20.x"></div>
+        <div class="ip-row"><label><strong>Subnet Mask:</strong></label><input id="l2-mask" value="${escapeHtml(dev.mask)}" placeholder="255.255.255.x"></div>
+        <div class="ip-row"><label><strong>Default Gateway:</strong></label><input id="l2-gw" value="${escapeHtml(dev.gw)}" placeholder="192.168.20.x"></div>
+        <button class="btn-primary" onclick="saveLab2PcIp()">Lưu cấu hình IP</button>
+        <div class="status-msg" id="l2-ip-msg"></div>
+      </div>
+    `;
+  } else if (tab === 'cmd') {
+    const promptTxt = dev.remoteSession ? 'Password:' : 'C:\\>';
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="l2-cmd-scroll">${escapeHtml(dev.cmdLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">${promptTxt}</span>
+          <input id="l2-cmd-in" onkeydown="if(event.key==='Enter') execLab2PcCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('l2-cmd-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('l2-cmd-in').focus();
+  } else if (tab === 'cli') {
+    const pr = lab2RouterPrompt(dev);
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="l2-cli-scroll">${escapeHtml(dev.cliLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">${escapeHtml(pr)}</span>
+          <input id="l2-cli-in" onkeydown="if(event.key==='Enter') execLab2IosCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('l2-cli-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('l2-cli-in').focus();
+  }
+}
+
+function saveLab2PcIp() {
+  const dev = lab2.devices[activeDevice];
+  const ip = document.getElementById('l2-ip').value.trim();
+  const mask = document.getElementById('l2-mask').value.trim();
+  const gw = document.getElementById('l2-gw').value.trim();
+  const msg = document.getElementById('l2-ip-msg');
+
+  if (!isValidIPv4(ip) || !isValidIPv4(mask) || !isValidIPv4(gw)) {
+    msg.style.color = '#dc2626';
+    msg.innerText = '❌ Vui lòng nhập đầy đủ IP, Subnet Mask và Default Gateway hợp lệ.';
+    return;
+  }
+  dev.ip = ip; dev.mask = mask; dev.gw = gw;
+  msg.style.color = '#16a34a';
+  msg.innerText = `✅ Đã lưu IP ${ip} / ${mask} (GW: ${gw}) cho ${dev.id}.`;
+  renderView();
+}
+
+function execLab2PcCmd(raw) {
+  const cmd = raw.trim();
+  const dev = lab2.devices[activeDevice];
+  if (!cmd) return;
+
+  // Đang chờ nhập mật khẩu SSH / Telnet
+  if (dev.remoteSession) {
+    const sess = dev.remoteSession;
+    const r = lab2.devices[sess.target];
+    dev.remoteSession = null;
+    let out = '';
+    if (sess.type === 'ssh') {
+      if (r.users[sess.user] === cmd) {
+        out = `\n[SSH] Đăng nhập thành công vào ${r.hostname} (${sess.ip})!\n${r.hostname}> exit (Đã đóng phiên SSH)`;
+        if (dev.id === 'PC-Admin' && r.id === 'R1') lab2.tasksDone.sshR1 = true;
+        lab2.pduHistory.push({ ok: true, src: dev.id, dst: r.id, type: 'SSH', note: 'Đăng nhập SSH thành công' });
+      } else {
+        out = `\n% Access denied (Sai mật khẩu SSH).`;
+        lab2.pduHistory.push({ ok: false, src: dev.id, dst: r.id, type: 'SSH', note: 'Sai mật khẩu' });
+      }
+    } else {
+      if (r.vty.password === cmd) {
+        out = `\n[Telnet] Đăng nhập thành công vào ${r.hostname} (${sess.ip})!\n${r.hostname}> exit (Đã đóng phiên Telnet)`;
+        if (dev.id === 'PC1' && r.id === 'R2') lab2.tasksDone.telnetR2 = true;
+        lab2.pduHistory.push({ ok: true, src: dev.id, dst: r.id, type: 'Telnet', note: 'Đăng nhập Telnet thành công' });
+      } else {
+        out = `\n% Bad passwords (Sai mật khẩu Telnet).`;
+        lab2.pduHistory.push({ ok: false, src: dev.id, dst: r.id, type: 'Telnet', note: 'Sai mật khẩu' });
+      }
+    }
+    dev.cmdLog += `********${out}\n\nC:\\> `;
+    renderView();
+    switchLab2DevTab('cmd');
+    return;
+  }
+
+  const lower = cmd.toLowerCase();
+  let out = '';
+  if (lower === 'cls' || lower === 'clear') {
+    dev.cmdLog = 'C:\\> ';
+    switchLab2DevTab('cmd');
+    return;
+  } else if (lower === 'help') {
+    out = 'Lệnh hỗ trợ:\n  ipconfig\n  ping <ip>\n  ssh -l <username> <ip>\n  telnet <ip>\n  cls';
+  } else if (lower === 'ipconfig') {
+    out = `IPv4 Address......: ${dev.ip || '(Chưa đặt)'}\nSubnet Mask.......: ${dev.mask || '(Chưa đặt)'}\nDefault Gateway...: ${dev.gw || '(Chưa đặt)'}`;
+  } else if (lower.startsWith('ping ')) {
+    const ip = cmd.split(/\s+/)[1];
+    const res = canLab2Reach(dev.id, ip);
+    if (res.ok) {
+      out = `Pinging ${ip} with 32 bytes of data:\nReply from ${ip}: bytes=32 time=1ms TTL=127\nReply from ${ip}: bytes=32 time=1ms TTL=127\nReply from ${ip}: bytes=32 time=1ms TTL=127\nReply from ${ip}: bytes=32 time=1ms TTL=127\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+      lab2.pduHistory.push({ ok: true, src: dev.id, dst: res.target, type: 'ICMP', note: 'Ping thông mạng' });
+    } else {
+      out = `Pinging ${ip} with 32 bytes of data:\nRequest timed out.\nRequest timed out.\n(${res.reason})`;
+      lab2.pduHistory.push({ ok: false, src: dev.id, dst: ip, type: 'ICMP', note: res.reason });
+    }
+  } else if (lower.startsWith('ssh ')) {
+    const m = cmd.match(/^ssh\s+-l\s+(\S+)\s+(\S+)$/i);
+    if (!m) {
+      out = 'Cú pháp đúng: ssh -l <username> <ip>';
+    } else {
+      const [, user, ip] = m;
+      const res = canLab2Reach(dev.id, ip);
+      const r = ['R1', 'R2'].map(id => lab2.devices[id]).find(rt => Object.values(rt.ifs).some(i => i.up && i.ip === ip));
+      if (!res.ok || !r) {
+        out = `% Connection timed out; remote host not responding (${res.reason || 'Không tìm thấy Router'}).`;
+      } else if (r.vty.transport !== 'ssh' && r.vty.transport !== 'all') {
+        out = `% Connection refused by remote host (${r.id} chưa bật transport input ssh).`;
+      } else if (!r.domainName || r.vty.loginMode !== 'local') {
+        out = `% SSH chưa hoàn tất cấu hình (kiểm tra ip domain-name và login local trên ${r.id}).`;
+      } else {
+        dev.remoteSession = { type: 'ssh', target: r.id, user, ip };
+        dev.cmdLog += `${cmd}\nOpen\nPassword: `;
+        switchLab2DevTab('cmd');
+        return;
+      }
+    }
+  } else if (lower.startsWith('telnet ')) {
+    const ip = cmd.split(/\s+/)[1];
+    const res = canLab2Reach(dev.id, ip);
+    const r = ['R1', 'R2'].map(id => lab2.devices[id]).find(rt => Object.values(rt.ifs).some(i => i.up && i.ip === ip));
+    if (!res.ok || !r) {
+      out = `% Connection timed out; remote host not responding (${res.reason || 'Không tìm thấy Router'}).`;
+    } else if (r.vty.transport !== 'telnet' && r.vty.transport !== 'all') {
+      out = `% Connection refused by remote host (${r.id} chưa bật transport input telnet).`;
+    } else if (r.vty.loginMode !== 'login' || !r.vty.password) {
+      out = `% Password required, but none set trên ${r.id}.`;
+    } else {
+      dev.remoteSession = { type: 'telnet', target: r.id, ip };
+      dev.cmdLog += `${cmd}\nTrying ${ip} ...Open\nUser Access Verification\nPassword: `;
+      switchLab2DevTab('cmd');
+      return;
+    }
+  } else {
+    out = `'${cmd}' is not recognized. Gõ "help" để xem lệnh hợp lệ.`;
+  }
+
+  dev.cmdLog += `${cmd}\n${out}\n\nC:\\> `;
+  renderView();
+  switchLab2DevTab('cmd');
+}
+
+// Bộ dịch lệnh Cisco IOS có trạng thái cho R1 & R2
+function execLab2IosCmd(raw) {
+  const cmd = raw.trim();
+  const r = lab2.devices[activeDevice];
+  if (!cmd) return;
+  const oldPrompt = lab2RouterPrompt(r);
+  const low = cmd.toLowerCase();
+  const parts = cmd.split(/\s+/);
+  let out = '';
+
+  if (low === 'exit') {
+    if (r.cliMode === 'if' || r.cliMode === 'line') r.cliMode = 'config';
+    else if (r.cliMode === 'config') r.cliMode = 'priv';
+    else if (r.cliMode === 'priv') r.cliMode = 'user';
+  } else if (low === 'end' && (r.cliMode === 'config' || r.cliMode === 'if' || r.cliMode === 'line')) {
+    r.cliMode = 'priv';
+  } else if (r.cliMode === 'user') {
+    if (low === 'enable' || low === 'en') r.cliMode = 'priv';
+    else out = '% Invalid input detected at \'^\' marker. (Gõ "enable" để vào chế độ đặc quyền)';
+  } else if (r.cliMode === 'priv') {
+    if (low === 'configure terminal' || low === 'conf t') {
+      r.cliMode = 'config';
+      out = 'Enter configuration commands, one per line. End with CNTL/Z.';
+    } else if (low === 'sh ip int br' || low === 'show ip interface brief') {
+      out = 'Interface              IP-Address      OK? Method Status                Protocol\n' +
+        Object.entries(r.ifs).map(([n, o]) => `${n.padEnd(22)} ${(o.ip || 'unassigned').padEnd(15)} YES manual ${(o.up ? 'up' : 'administratively down').padEnd(21)} ${o.up ? 'up' : 'down'}`).join('\n');
+    } else if (low === 'show ip route' || low === 'sh ip route') {
+      const cRows = Object.entries(r.ifs).filter(([, o]) => o.up && o.ip).map(([n, o]) => `C    ${networkOf(o.ip, o.mask)} (${o.mask}) is directly connected, ${n}`);
+      const sRows = r.routes.map(rt => `S    ${rt.net} (${rt.mask}) via ${rt.nextHop}`);
+      out = [...cRows, ...sRows].join('\n') || '(Bảng định tuyến đang trống)';
+    } else if (low === 'show running-config' || low === 'sh run') {
+      out = `hostname ${r.hostname}\nenable secret ${r.enableSecret || '(chưa đặt)'}\nip domain-name ${r.domainName || '(chưa đặt)'}\nline con 0: password=${r.console.password || '(trống)'}, login=${r.console.login}\nline vty 0 4: password=${r.vty.password || '(trống)'}, login=${r.vty.loginMode || '(trống)'}, transport=${r.vty.transport || '(trống)'}`;
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  } else if (r.cliMode === 'config') {
+    if (low.startsWith('hostname ') && parts[1]) {
+      r.hostname = parts[1];
+    } else if (low.startsWith('enable secret ') && parts[2]) {
+      r.enableSecret = parts[2];
+    } else if ((low.startsWith('ip domain-name ') || low.startsWith('ip domain name ')) && parts[parts.length - 1]) {
+      r.domainName = parts[parts.length - 1];
+    } else if (low.startsWith('username ') && (parts[2]?.toLowerCase() === 'password' || parts[2]?.toLowerCase() === 'secret') && parts[3]) {
+      r.users[parts[1]] = parts[3];
+    } else if (low.startsWith('crypto key generate rsa')) {
+      r.rsaKey = true;
+      out = 'The name for the keys will be: ' + r.hostname + '.' + (r.domainName || 'local') + '\n[OK] Đã tạo khóa RSA 1024 bits cho SSH.';
+    } else if (low.startsWith('int ') || low.startsWith('interface ')) {
+      const ifn = normalizeIfName(parts.slice(1).join(''));
+      if (ifn && r.ifs[ifn]) { r.curIf = ifn; r.cliMode = 'if'; }
+      else out = '% Invalid interface type and number.';
+    } else if (low === 'line con 0' || low === 'line console 0') {
+      r.curLine = 'con'; r.cliMode = 'line';
+    } else if (low.startsWith('line vty 0')) {
+      r.curLine = 'vty'; r.cliMode = 'line';
+    } else if (low.startsWith('ip route ') && parts.length === 5) {
+      const [, , net, mask, nh] = parts;
+      if (isValidIPv4(net) && isValidIPv4(mask) && isValidIPv4(nh)) {
+        if (!r.routes.some(x => x.net === net && x.mask === mask && x.nextHop === nh)) {
+          r.routes.push({ net, mask, nextHop: nh });
+        }
+      } else out = '% Invalid IP address or subnet mask.';
+    } else if (low.startsWith('no ip route ') && parts.length === 6) {
+      const [, , , net, mask, nh] = parts;
+      r.routes = r.routes.filter(x => !(x.net === net && x.mask === mask && x.nextHop === nh));
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  } else if (r.cliMode === 'if') {
+    const obj = r.ifs[r.curIf];
+    if ((low.startsWith('ip address ') || low.startsWith('ip add ')) && parts.length === 4) {
+      if (isValidIPv4(parts[2]) && isValidIPv4(parts[3])) { obj.ip = parts[2]; obj.mask = parts[3]; }
+      else out = '% Bad IP address or subnet mask.';
+    } else if (low === 'no shutdown' || low === 'no shut') {
+      obj.up = true;
+      out = `%LINK-5-CHANGED: Interface ${r.curIf}, changed state to up`;
+    } else if (low === 'shutdown' || low === 'shut') {
+      obj.up = false;
+      out = `%LINK-5-CHANGED: Interface ${r.curIf}, changed state to administratively down`;
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  } else if (r.cliMode === 'line') {
+    if (low.startsWith('password ') && parts[1]) {
+      if (r.curLine === 'con') r.console.password = parts[1];
+      else r.vty.password = parts[1];
+    } else if (low === 'login') {
+      if (r.curLine === 'con') r.console.login = true;
+      else r.vty.loginMode = 'login';
+    } else if (low === 'login local' && r.curLine === 'vty') {
+      r.vty.loginMode = 'local';
+    } else if (low.startsWith('transport input ') && r.curLine === 'vty') {
+      r.vty.transport = parts[2].toLowerCase();
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  }
+
+  r.cliLog += `${cmd}\n${out ? out + '\n' : ''}${lab2RouterPrompt(r)} `;
+  renderView();
+  switchLab2DevTab('cli');
+}
+
+function getLab2InstructionsHtml() {
+  return `
+    <div class="inst-doc">
+      <h2>I. Đề bài phân hoạch IP (VLSM) — Mạng gốc: 192.168.20.0/24</h2>
+      <table>
+        <thead><tr><th>Vùng mạng</th><th>Số Host yêu cầu</th><th>Ghi chú phân bổ</th></tr></thead>
+        <tbody>
+          <tr><td><strong>LAN 1</strong></td><td>100 Hosts</td><td>PC0, PC-Admin và cổng R1 (Gi0/0)</td></tr>
+          <tr><td><strong>LAN 2</strong></td><td>50 Hosts</td><td>PC1 và cổng R2 (Gi0/0)</td></tr>
+          <tr><td><strong>LAN 3</strong></td><td>20 Hosts</td><td>PC2 và cổng R2 (Gi0/2)</td></tr>
+          <tr><td><strong>WAN</strong></td><td>2 Hosts</td><td>Kết nối R1 (Gi0/1) ↔ R2 (Gi0/1)</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Quy tắc:</strong> IP đầu tiên làm Gateway (Router); các IP tiếp theo gán cho PC; đường WAN IP nhỏ hơn cho R1, lớn hơn cho R2.</p>
+      <h2>II. Yêu cầu cấu hình</h2>
+      <p>• <strong>R1:</strong> Hostname <code>R1</code>, Enable Secret <code>cisco</code>, Console <code>cisco</code> + <code>login</code>, IP cổng <code>Gi0/0</code> &amp; <code>Gi0/1</code>, SSH (domain <code>lab.com</code>, user <code>admin</code> / <code>admin123</code>, <code>login local</code>, <code>transport input ssh</code>), Static Route tới LAN 2 &amp; LAN 3.<br>
+         • <strong>R2:</strong> Hostname <code>R2</code>, Enable Secret <code>cisco</code>, Console <code>cisco</code> + <code>login</code>, IP cổng <code>Gi0/0</code>, <code>Gi0/1</code>, <code>Gi0/2</code>, Telnet (password <code>telnet123</code>, <code>login</code>, <code>transport input telnet</code>), Static Route về LAN 1.</p>
+      <h2>III. Kiểm tra (Verify)</h2>
+      <p>• Ping thông suốt giữa các PC • Từ <strong>PC-Admin</strong> SSH vào R1 • Từ <strong>PC1</strong> Telnet vào R2.</p>
+    </div>
+  `;
+}
+
+// ==================== TRẠNG THÁI LÕI LAB 03 (IPv6, SLAAC, OSPFv3) ====================
+function createInitialLab3State() {
+  const makeRouter = (id, x, y, isDce) => ({
+    id, type: 'Router', model: '2911', x, y,
+    hostname: id,
+    ipv6Routing: false,
+    ospf: { pid: null, routerId: '' },
+    ifs: {
+      'Gi0/0': { ipv6: '', linkLocal: '', up: false, ospfPid: null, ospfArea: null },
+      'Se0/0/0': { ipv6: '', linkLocal: '', up: false, isDce, clockRate: 0, ospfPid: null, ospfArea: null }
+    },
+    cliMode: 'user', // user | priv | config | if | ospf
+    curIf: '',
+    cliLog: `Cisco IOS Software, C2900 Software (C2900-UNIVERSALK9-M)\nPress RETURN to get started!\n\n${id}> `
+  });
+
+  const makePc = (id, x, y, eui) => ({
+    id, type: 'PC', x, y, eui,
+    ipv6Mode: 'static', // 'static' | 'auto'
+    ipv6: '', prefix: '', gw: '',
+    cmdLog: `Cisco Packet Tracer PC Command Line 1.0\n\nC:\\> `
+  });
+
+  return {
+    devices: {
+      Router1: makeRouter('Router1', 210, 105, true),  // Đầu DCE nằm trên Router1 Se0/0/0
+      Router2: makeRouter('Router2', 570, 105, false),
+      PC1: makePc('PC1', 160, 315, '201:42ff:fea1:1'),
+      PC2: makePc('PC2', 660, 315, '201:42ff:fea2:2')
+    },
+    pduHistory: [],
+    tasksDone: { pingPc1ToPc2: false }
+  };
+}
+
+let lab3 = createInitialLab3State();
+
+function resetLab3() {
+  lab3 = createInitialLab3State();
+  renderView();
+}
+
+function normV6(s) {
+  return (s || '').trim().toLowerCase();
+}
+
+function normalizeLab3If(raw) {
+  const s = raw.toLowerCase().replace(/\s+/g, '');
+  if (s === 'g0/0' || s === 'gi0/0' || s === 'gig0/0' || s === 'gigabitethernet0/0') return 'Gi0/0';
+  if (s === 's0/0/0' || s === 'se0/0/0' || s === 'serial0/0/0') return 'Se0/0/0';
+  return null;
+}
+
+function lab3RouterPrompt(r) {
+  const h = r.hostname || r.id;
+  if (r.cliMode === 'user') return `${h}>`;
+  if (r.cliMode === 'priv') return `${h}#`;
+  if (r.cliMode === 'config') return `${h}(config)#`;
+  if (r.cliMode === 'if') return `${h}(config-if)#`;
+  if (r.cliMode === 'ospf') return `${h}(config-rtr)#`;
+  return `${h}#`;
+}
+
+// Cập nhật SLAAC tự động cho PC1 & PC2 dựa trên trạng thái Router
+function refreshLab3Slaac() {
+  const pairs = [
+    { pc: lab3.devices.PC1, r: lab3.devices.Router1 },
+    { pc: lab3.devices.PC2, r: lab3.devices.Router2 }
+  ];
+  pairs.forEach(({ pc, r }) => {
+    if (pc.ipv6Mode !== 'auto') return;
+    const gi = r.ifs['Gi0/0'];
+    if (r.ipv6Routing && gi.up && gi.ipv6.includes('::') && gi.ipv6.endsWith('/64')) {
+      const prefixBase = gi.ipv6.split('::')[0]; // vd: 2001:db8:1
+      pc.ipv6 = `${prefixBase}::${pc.eui}`;
+      pc.prefix = '64';
+      pc.gw = gi.linkLocal || `fe80::${r.id === 'Router1' ? '1' : '2'}`;
+    } else {
+      pc.ipv6 = '';
+      pc.prefix = '';
+      pc.gw = '';
+    }
+  });
+}
+
+function isLab3WanUp() {
+  const s1 = lab3.devices.Router1.ifs['Se0/0/0'];
+  const s2 = lab3.devices.Router2.ifs['Se0/0/0'];
+  return s1.up && s2.up && s1.clockRate === 64000;
+}
+
+function isLab3OspfConverged() {
+  const r1 = lab3.devices.Router1, r2 = lab3.devices.Router2;
+  if (!isLab3WanUp() || !r1.ipv6Routing || !r2.ipv6Routing) return false;
+  const r1Ok = r1.ospf.pid === 10 && r1.ospf.routerId === '1.1.1.1' &&
+               r1.ifs['Gi0/0'].ospfPid === 10 && r1.ifs['Gi0/0'].ospfArea === 0 &&
+               r1.ifs['Se0/0/0'].ospfPid === 10 && r1.ifs['Se0/0/0'].ospfArea === 0;
+  const r2Ok = r2.ospf.pid === 10 && r2.ospf.routerId === '2.2.2.2' &&
+               r2.ifs['Gi0/0'].ospfPid === 10 && r2.ifs['Gi0/0'].ospfArea === 0 &&
+               r2.ifs['Se0/0/0'].ospfPid === 10 && r2.ifs['Se0/0/0'].ospfArea === 0;
+  return r1Ok && r2Ok;
+}
+
+// ==================== CHẤM ĐIỂM TỰ ĐỘNG LAB 03 ====================
+function evaluateLab3() {
+  refreshLab3Slaac();
+  const r1 = lab3.devices.Router1, r2 = lab3.devices.Router2;
+  const pc1 = lab3.devices.PC1, pc2 = lab3.devices.PC2;
+
+  const items = [
+    { name: 'R1 & R2: Kích hoạt định tuyến IPv6 (ipv6 unicast-routing)', pass: r1.ipv6Routing && r2.ipv6Routing },
+    { name: 'R1 Gi0/0: Global 2001:db8:1::1/64, Link-Local fe80::1 & Port UP', pass: r1.ifs['Gi0/0'].up && normV6(r1.ifs['Gi0/0'].ipv6) === '2001:db8:1::1/64' && normV6(r1.ifs['Gi0/0'].linkLocal) === 'fe80::1' },
+    { name: 'R1 Se0/0/0 (DCE): Global 2001:db8:12::1/64, Link-Local fe80::1, clock rate 64000 & UP', pass: r1.ifs['Se0/0/0'].up && normV6(r1.ifs['Se0/0/0'].ipv6) === '2001:db8:12::1/64' && normV6(r1.ifs['Se0/0/0'].linkLocal) === 'fe80::1' && r1.ifs['Se0/0/0'].clockRate === 64000 },
+    { name: 'R2 Gi0/0: Global 2001:db8:2::1/64, Link-Local fe80::2 & Port UP', pass: r2.ifs['Gi0/0'].up && normV6(r2.ifs['Gi0/0'].ipv6) === '2001:db8:2::1/64' && normV6(r2.ifs['Gi0/0'].linkLocal) === 'fe80::2' },
+    { name: 'R2 Se0/0/0: Global 2001:db8:12::2/64, Link-Local fe80::2 & Port UP', pass: r2.ifs['Se0/0/0'].up && normV6(r2.ifs['Se0/0/0'].ipv6) === '2001:db8:12::2/64' && normV6(r2.ifs['Se0/0/0'].linkLocal) === 'fe80::2' },
+    { name: 'R1 OSPFv3: Process 10, Router-ID 1.1.1.1, kích hoạt Area 0 trên Gi0/0 & Se0/0/0', pass: r1.ospf.pid === 10 && r1.ospf.routerId === '1.1.1.1' && r1.ifs['Gi0/0'].ospfPid === 10 && r1.ifs['Gi0/0'].ospfArea === 0 && r1.ifs['Se0/0/0'].ospfPid === 10 && r1.ifs['Se0/0/0'].ospfArea === 0 },
+    { name: 'R2 OSPFv3: Process 10, Router-ID 2.2.2.2, kích hoạt Area 0 trên Gi0/0 & Se0/0/0', pass: r2.ospf.pid === 10 && r2.ospf.routerId === '2.2.2.2' && r2.ifs['Gi0/0'].ospfPid === 10 && r2.ifs['Gi0/0'].ospfArea === 0 && r2.ifs['Se0/0/0'].ospfPid === 10 && r2.ifs['Se0/0/0'].ospfArea === 0 },
+    { name: 'PC1 & PC2: Bật Auto Config (SLAAC) và nhận thành công IPv6 + Default Gateway', pass: pc1.ipv6Mode === 'auto' && pc1.ipv6.startsWith('2001:db8:1::') && normV6(pc1.gw) === 'fe80::1' && pc2.ipv6Mode === 'auto' && pc2.ipv6.startsWith('2001:db8:2::') && normV6(pc2.gw) === 'fe80::2' },
+    { name: 'Kiểm tra: Ping IPv6 thành công từ PC1 sang PC2', pass: lab3.tasksDone.pingPc1ToPc2 }
+  ];
+
+  const passed = items.filter(i => i.pass).length;
+  return { items, passed, total: items.length, percent: Math.round((passed / items.length) * 100) };
+}
+
+// ==================== RENDER SƠ ĐỒ LAB 03 ====================
+function renderLab3(container) {
+  refreshLab3Slaac();
+  const score = evaluateLab3();
+  const r1 = lab3.devices.Router1, r2 = lab3.devices.Router2;
+  const pc1 = lab3.devices.PC1, pc2 = lab3.devices.PC2;
+  const wanUp = isLab3WanUp();
+
+  const drawDot = (x, y, up) => `<circle cx="${x}" cy="${y}" r="5" fill="${up ? '#22c55e' : '#ef4444'}" stroke="#0f172a" stroke-width="1"/>`;
+
+  container.innerHTML = `
+    <div class="pt-frame">
+      <div class="pt-menu">
+        <div><span>File</span><span>Edit</span><span>Options</span><span>View</span><span>Tools</span><span>Window</span><span>Help</span></div>
+        <div><strong>Cisco Packet Tracer</strong> — Lab 03: Triển khai &amp; Quản trị Hạ tầng IPv6 Nâng cao</div>
+      </div>
+
+      <div class="pt-iconbar">
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('inst')">📄 Đề bài Lab 03</button>
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('score')">✅ Chấm điểm: <strong>${score.percent}%</strong> (${score.passed}/${score.total})</button>
+        <span style="font-size:12px; color:#334155;">👉 Bấm <strong>Router1 / Router2</strong> mở CLI cấu hình IPv6 &amp; OSPFv3 • Bấm <strong>PC1 / PC2</strong> bật Auto Config &amp; Ping</span>
+        <button class="pt-tool-btn" style="margin-left:auto;" onclick="resetLab3()">🔄 Làm lại Lab 03</button>
+      </div>
+
+      <div class="pt-logical-canvas">
+        <svg viewBox="0 0 900 450" width="100%" height="100%">
+          <!-- Đường Serial WAN (Ziczac đỏ chuẩn Packet Tracer) -->
+          <polyline points="266,127 425,127 415,117 445,137 435,127 570,127" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+          ${drawDot(282, 127, wanUp)}
+          ${drawDot(555, 127, wanUp)}
+          <rect x="360" y="88" width="145" height="20" rx="4" fill="#fff" stroke="#cbd5e1"/>
+          <text x="432" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Se0/0/0 ↔ Se0/0/0 (WAN)</text>
+
+          <!-- LAN 1: Router1 Gi0/0 <-> PC1 -->
+          <line x1="238" y1="145" x2="188" y2="320" stroke="#111827" stroke-width="2.4" stroke-dasharray="8 5"/>
+          ${drawDot(228, 178, r1.ifs['Gi0/0'].up)}
+          ${drawDot(198, 286, r1.ifs['Gi0/0'].up)}
+          <rect x="148" y="220" width="95" height="18" rx="3" fill="#fff" stroke="#cbd5e1"/>
+          <text x="195" y="232" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Gi0/0 (LAN 1)</text>
+
+          <!-- LAN 2: Router2 Gi0/0 <-> PC2 -->
+          <line x1="598" y1="145" x2="688" y2="320" stroke="#111827" stroke-width="2.4" stroke-dasharray="8 5"/>
+          ${drawDot(615, 178, r2.ifs['Gi0/0'].up)}
+          ${drawDot(671, 286, r2.ifs['Gi0/0'].up)}
+          <rect x="612" y="220" width="95" height="18" rx="3" fill="#fff" stroke="#cbd5e1"/>
+          <text x="659" y="232" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Gi0/0 (LAN 2)</text>
+
+          <!-- Router1 -->
+          <g class="pt-node" transform="translate(${r1.x}, ${r1.y})" onclick="openLab3DeviceModal('Router1')">
+            <ellipse cx="28" cy="22" rx="26" ry="15" fill="#1d70b8" stroke="#0f3d68" stroke-width="1.8"/>
+            <path d="M28 7v30M13 13l30 18M43 13L13 31" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <text x="28" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${r1.hostname}</text>
+            <text x="28" y="65" text-anchor="middle" font-size="10" fill="#475569">2911</text>
+          </g>
+
+          <!-- Router2 -->
+          <g class="pt-node" transform="translate(${r2.x}, ${r2.y})" onclick="openLab3DeviceModal('Router2')">
+            <ellipse cx="28" cy="22" rx="26" ry="15" fill="#1d70b8" stroke="#0f3d68" stroke-width="1.8"/>
+            <path d="M28 7v30M13 13l30 18M43 13L13 31" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <text x="28" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${r2.hostname}</text>
+            <text x="28" y="65" text-anchor="middle" font-size="10" fill="#475569">2911</text>
+          </g>
+
+          <!-- PC1 -->
+          <g class="pt-node" transform="translate(${pc1.x}, ${pc1.y})" onclick="openLab3DeviceModal('PC1')">
+            <rect x="10" y="4" width="36" height="24" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+            <rect x="14" y="8" width="28" height="16" fill="#e0f2fe"/>
+            <rect x="6" y="30" width="44" height="7" rx="1" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+            <text x="28" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">PC1</text>
+            <text x="28" y="64" text-anchor="middle" font-size="9.5" fill="${pc1.ipv6 ? '#0369a1' : '#94a3b8'}" font-weight="600">${pc1.ipv6 || 'Chưa có IPv6'}</text>
+          </g>
+
+          <!-- PC2 -->
+          <g class="pt-node" transform="translate(${pc2.x}, ${pc2.y})" onclick="openLab3DeviceModal('PC2')">
+            <rect x="10" y="4" width="36" height="24" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+            <rect x="14" y="8" width="28" height="16" fill="#e0f2fe"/>
+            <rect x="6" y="30" width="44" height="7" rx="1" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+            <text x="28" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">PC2</text>
+            <text x="28" y="64" text-anchor="middle" font-size="9.5" fill="${pc2.ipv6 ? '#0369a1' : '#94a3b8'}" font-weight="600">${pc2.ipv6 || 'Chưa có IPv6'}</text>
+          </g>
+        </svg>
+
+        <div class="pt-wizard-badge" onclick="openWizardModal('score')">
+          <div style="font-size:24px;">🧙‍♂️</div>
+          <span>Activity Wizard<br><span style="color:${score.percent === 100 ? '#16a34a' : '#0284c7'};">Hoàn thành: ${score.percent}%</span></span>
+        </div>
+      </div>
+
+      <div class="pt-bottom-dock">
+        <div class="pt-cable-dock">
+          <span>🟢 Link UP</span>
+          <span>🔴 Link DOWN (kiểm tra <code>no shut</code> &amp; <code>clock rate</code>)</span>
+        </div>
+        <div class="pt-pdu-table">
+          <table>
+            <thead><tr><th>TT</th><th>Kết quả</th><th>Nguồn</th><th>Đích</th><th>Loại</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              ${lab3.pduHistory.length === 0
+                ? '<tr><td colspan="6" style="text-align:center; color:#64748b;">Chưa có gói tin IPv6 nào.</td></tr>'
+                : lab3.pduHistory.slice().reverse().map(p => `
+                  <tr>
+                    <td>${p.ok ? '🟢' : '🔴'}</td>
+                    <td style="font-weight:700; color:${p.ok ? '#16a34a' : '#dc2626'};">${p.ok ? 'Successful' : 'Failed'}</td>
+                    <td>${p.src}</td><td>${p.dst}</td><td>${p.type}</td><td>${p.note}</td>
+                  </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== POPUP THIẾT BỊ LAB 03 ====================
+function openLab3DeviceModal(devId) {
+  const dev = lab3.devices[devId];
+  activeDevice = devId;
+  activeDevType = dev.type;
+  document.getElementById('pt-modal-title').innerText = `${devId} (${dev.type}) — Lab 03`;
+  const tabsEl = document.getElementById('pt-modal-tabs');
+
+  if (dev.type === 'PC') {
+    tabsEl.innerHTML = `
+      <div class="pt-dtab active" id="tab-l3-ip" onclick="switchLab3DevTab('ip')">IPv6 Configuration</div>
+      <div class="pt-dtab" id="tab-l3-cmd" onclick="switchLab3DevTab('cmd')">Command Prompt</div>
+    `;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab3DevTab('ip');
+  } else {
+    tabsEl.innerHTML = `<div class="pt-dtab active" id="tab-l3-cli">CLI (Cisco IOS)</div>`;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab3DevTab('cli');
+  }
+}
+
+function switchLab3DevTab(tab) {
+  ['ip', 'cmd', 'cli'].forEach(t => {
+    const el = document.getElementById('tab-l3-' + t);
+    if (el) el.classList.toggle('active', t === tab);
+  });
+  refreshLab3Slaac();
+  const dev = lab3.devices[activeDevice];
+  const body = document.getElementById('pt-modal-body');
+
+  if (tab === 'ip') {
+    body.innerHTML = `
+      <div class="ip-form">
+        <h3 style="margin-bottom:12px;">Cấu hình IPv6 — ${dev.id}</h3>
+        <div style="display:flex; gap:16px; margin-bottom:14px; font-size:13px;">
+          <label style="cursor:pointer;"><input type="radio" name="v6m" ${dev.ipv6Mode === 'auto' ? 'checked' : ''} onchange="setLab3PcMode('auto')"> <strong>Auto Config (SLAAC)</strong></label>
+          <label style="cursor:pointer;"><input type="radio" name="v6m" ${dev.ipv6Mode === 'static' ? 'checked' : ''} onchange="setLab3PcMode('static')"> Static</label>
+        </div>
+        <div class="ip-row"><label><strong>IPv6 Address:</strong></label><input value="${escapeHtml(dev.ipv6)}" ${dev.ipv6Mode === 'auto' ? 'readonly style="background:#f1f5f9;"' : ''} id="l3-pc-v6"></div>
+        <div class="ip-row"><label><strong>Prefix Length:</strong></label><input value="${escapeHtml(dev.prefix)}" ${dev.ipv6Mode === 'auto' ? 'readonly style="background:#f1f5f9;"' : ''} id="l3-pc-pre"></div>
+        <div class="ip-row"><label><strong>Default Gateway:</strong></label><input value="${escapeHtml(dev.gw)}" ${dev.ipv6Mode === 'auto' ? 'readonly style="background:#f1f5f9;"' : ''} id="l3-pc-gw"></div>
+        ${dev.ipv6Mode === 'static' ? `<button class="btn-primary" onclick="saveLab3PcStatic()">Lưu IPv6 tĩnh</button>` : `<div class="status-msg" style="color:${dev.ipv6 ? '#16a34a' : '#dc2626'};">${dev.ipv6 ? '✅ Đã tự động nhận IPv6 & Default Gateway từ Router (SLAAC).' : '⚠️ Chưa nhận được IPv6. Hãy kiểm tra ipv6 unicast-routing và cổng Gi0/0 trên Router!'}</div>`}
+      </div>
+    `;
+  } else if (tab === 'cmd') {
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="l3-cmd-scroll">${escapeHtml(dev.cmdLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">C:\\&gt;</span>
+          <input id="l3-cmd-in" onkeydown="if(event.key==='Enter') execLab3PcCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('l3-cmd-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('l3-cmd-in').focus();
+  } else if (tab === 'cli') {
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="l3-cli-scroll">${escapeHtml(dev.cliLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">${escapeHtml(lab3RouterPrompt(dev))}</span>
+          <input id="l3-cli-in" onkeydown="if(event.key==='Enter') execLab3IosCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('l3-cli-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('l3-cli-in').focus();
+  }
+}
+
+function setLab3PcMode(mode) {
+  const dev = lab3.devices[activeDevice];
+  dev.ipv6Mode = mode;
+  if (mode === 'static') { dev.ipv6 = ''; dev.prefix = ''; dev.gw = ''; }
+  refreshLab3Slaac();
+  renderView();
+  switchLab3DevTab('ip');
+}
+
+function saveLab3PcStatic() {
+  const dev = lab3.devices[activeDevice];
+  dev.ipv6 = document.getElementById('l3-pc-v6').value.trim();
+  dev.prefix = document.getElementById('l3-pc-pre').value.trim();
+  dev.gw = document.getElementById('l3-pc-gw').value.trim();
+  renderView();
+  switchLab3DevTab('ip');
+}
+
+function execLab3PcCmd(raw) {
+  const cmd = raw.trim();
+  if (!cmd) return;
+  const dev = lab3.devices[activeDevice];
+  const low = cmd.toLowerCase();
+  let out = '';
+
+  if (low === 'cls' || low === 'clear') {
+    dev.cmdLog = 'C:\\> ';
+    switchLab3DevTab('cmd');
+    return;
+  } else if (low === 'ipv6config' || low === 'ipconfig') {
+    out = `FastEthernet0 Connection:\n   IPv6 Address................: ${dev.ipv6 ? dev.ipv6 + '/' + dev.prefix : '(Chưa có)'}\n   Default Gateway.............: ${dev.gw || '(Chưa có)'}`;
+  } else if (low.startsWith('ping ')) {
+    const target = normV6(cmd.split(/\s+/)[1]);
+    const other = dev.id === 'PC1' ? lab3.devices.PC2 : lab3.devices.PC1;
+    if (!dev.ipv6) {
+      out = `Pinging ${target} with 32 bytes of data:\nPING: transmit failed (${dev.id} chưa có địa chỉ IPv6).`;
+    } else if (target === normV6(other.ipv6) && other.ipv6) {
+      if (isLab3OspfConverged()) {
+        out = `Pinging ${target} with 32 bytes of data:\nReply from ${target}: bytes=32 time=2ms\nReply from ${target}: bytes=32 time=1ms\nReply from ${target}: bytes=32 time=1ms\nReply from ${target}: bytes=32 time=2ms\n\nPing statistics for ${target}:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+        lab3.pduHistory.push({ ok: true, src: dev.id, dst: other.id, type: 'ICMPv6', note: 'Thông mạng qua OSPFv3' });
+        if (dev.id === 'PC1' && other.id === 'PC2') lab3.tasksDone.pingPc1ToPc2 = true;
+      } else {
+        out = `Pinging ${target} with 32 bytes of data:\nRequest timed out.\nRequest timed out.\nRequest timed out.\nRequest timed out.`;
+        lab3.pduHistory.push({ ok: false, src: dev.id, dst: other.id, type: 'ICMPv6', note: 'Kiểm tra WAN, clock rate hoặc OSPFv3' });
+      }
+    } else {
+      out = `Pinging ${target} with 32 bytes of data:\nRequest timed out.\nRequest timed out.`;
+      lab3.pduHistory.push({ ok: false, src: dev.id, dst: target, type: 'ICMPv6', note: 'Không tìm thấy đích IPv6' });
+    }
+  } else {
+    out = `'${cmd}' is not recognized as an internal or external command.`;
+  }
+
+  dev.cmdLog += `${cmd}\n${out}\n\nC:\\> `;
+  renderView();
+  switchLab3DevTab('cmd');
+}
+
+// Bộ dịch lệnh Cisco IOS IPv6 & OSPFv3
+function execLab3IosCmd(raw) {
+  const cmd = raw.trim();
+  if (!cmd) return;
+  const r = lab3.devices[activeDevice];
+  const low = cmd.toLowerCase();
+  const parts = cmd.split(/\s+/);
+  let out = '';
+
+  if (low === 'exit') {
+    if (r.cliMode === 'if' || r.cliMode === 'ospf') r.cliMode = 'config';
+    else if (r.cliMode === 'config') r.cliMode = 'priv';
+    else if (r.cliMode === 'priv') r.cliMode = 'user';
+  } else if (low === 'end' && r.cliMode !== 'user') {
+    r.cliMode = 'priv';
+  } else if (r.cliMode === 'user') {
+    if (low === 'enable' || low === 'en') r.cliMode = 'priv';
+    else out = '% Invalid input detected at \'^\' marker.';
+  } else if (r.cliMode === 'priv') {
+    if (low === 'configure terminal' || low === 'conf t') {
+      r.cliMode = 'config';
+      out = 'Enter configuration commands, one per line. End with CNTL/Z.';
+    } else if (low.startsWith('show controllers') || low.startsWith('sh controllers')) {
+      const s = r.ifs['Se0/0/0'];
+      out = `Interface Serial0/0/0\nHardware is PowerQUICC MPC860\n${s.isDce ? 'DCE V.35, clock rate ' + (s.clockRate || 'not set') : 'DTE V.35 TX and RX clocks detected'}`;
+    } else if (low === 'show ipv6 interface brief' || low === 'sh ipv6 int br') {
+      out = Object.entries(r.ifs).map(([n, o]) => `${n} [${o.up ? 'up/up' : 'administratively down/down'}]\n    ${o.linkLocal || 'unassigned'}\n    ${o.ipv6 || 'unassigned'}`).join('\n');
+    } else if (low === 'show ipv6 route' || low === 'sh ipv6 route') {
+      const lines = ['IPv6 Routing Table'];
+      Object.entries(r.ifs).forEach(([n, o]) => {
+        if (o.up && o.ipv6) lines.push(`C   ${o.ipv6.split('::')[0]}::/64 [0/0]\n     via ${n}, directly connected`);
+      });
+      if (isLab3OspfConverged()) {
+        const remoteNet = r.id === 'Router1' ? '2001:db8:2::/64' : '2001:db8:1::/64';
+        const nextHop = r.id === 'Router1' ? 'FE80::2' : 'FE80::1';
+        lines.push(`O   ${remoteNet} [110/65]\n     via ${nextHop}, Serial0/0/0`);
+      }
+      out = lines.join('\n');
+    } else if (low === 'show ipv6 ospf neighbor' || low === 'sh ipv6 ospf nei') {
+      out = isLab3OspfConverged()
+        ? `Neighbor ID     Pri   State           Dead Time   Interface\n${r.id === 'Router1' ? '2.2.2.2' : '1.1.1.1'}           0   FULL/  -        00:00:36    Serial0/0/0`
+        : '(Chưa có láng giềng OSPFv3)';
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  } else if (r.cliMode === 'config') {
+    if (low === 'ipv6 unicast-routing') {
+      r.ipv6Routing = true;
+    } else if (low.startsWith('hostname ') && parts[1]) {
+      r.hostname = parts[1];
+    } else if (low.startsWith('int ') || low.startsWith('interface ')) {
+      const ifn = normalizeLab3If(parts.slice(1).join(''));
+      if (ifn && r.ifs[ifn]) { r.curIf = ifn; r.cliMode = 'if'; }
+      else out = '% Invalid interface type and number.';
+    } else if (low.startsWith('ipv6 router ospf ') && parts[3]) {
+      r.ospf.pid = Number(parts[3]);
+      r.cliMode = 'ospf';
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  } else if (r.cliMode === 'if') {
+    const o = r.ifs[r.curIf];
+    if (low.startsWith('ipv6 address ') || low.startsWith('ipv6 add ')) {
+      if (parts[3]?.toLowerCase() === 'link-local') {
+        o.linkLocal = parts[2];
+      } else if (parts[2] && parts[2].includes(':')) {
+        o.ipv6 = parts[2];
+      } else out = '% Invalid IPv6 address.';
+    } else if (low.startsWith('clock rate ') && parts[2]) {
+      if (r.curIf === 'Se0/0/0' && o.isDce) o.clockRate = Number(parts[2]);
+      else out = '% This command applies only to DCE interfaces.';
+    } else if (low.startsWith('ipv6 ospf ') && parts[3]?.toLowerCase() === 'area' && parts[4] !== undefined) {
+      o.ospfPid = Number(parts[2]);
+      o.ospfArea = Number(parts[4]);
+    } else if (low === 'no shutdown' || low === 'no shut') {
+      o.up = true;
+      out = `%LINK-5-CHANGED: Interface ${r.curIf}, changed state to up`;
+    } else if (low === 'shutdown' || low === 'shut') {
+      o.up = false;
+      out = `%LINK-5-CHANGED: Interface ${r.curIf}, changed state to administratively down`;
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  } else if (r.cliMode === 'ospf') {
+    if (low.startsWith('router-id ') && isValidIPv4(parts[1])) {
+      r.ospf.routerId = parts[1];
+    } else {
+      out = '% Invalid input detected at \'^\' marker.';
+    }
+  }
+
+  refreshLab3Slaac();
+  r.cliLog += `${cmd}\n${out ? out + '\n' : ''}${lab3RouterPrompt(r)} `;
+  renderView();
+  switchLab3DevTab('cli');
+}
+
+function getLab3InstructionsHtml() {
+  return `
+    <div class="inst-doc">
+      <h2>Bảng Quy hoạch Mạng (Network Subnets)</h2>
+      <table>
+        <thead><tr><th>Khu vực</th><th>Subnet Prefix</th><th>Quy tắc cấp phát IP cho Router</th></tr></thead>
+        <tbody>
+          <tr><td><strong>LAN 1 (R1 - Gi0/0)</strong></td><td><code>2001:db8:1::/64</code></td><td>Địa chỉ IPv6 khả dụng ĐẦU TIÊN của Subnet</td></tr>
+          <tr><td><strong>LAN 2 (R2 - Gi0/0)</strong></td><td><code>2001:db8:2::/64</code></td><td>Địa chỉ IPv6 khả dụng ĐẦU TIÊN của Subnet</td></tr>
+          <tr><td><strong>WAN (R1 &amp; R2 - Se0/0/0)</strong></td><td><code>2001:db8:12::/64</code></td><td>R1 dùng IP đầu tiên, R2 dùng IP thứ hai</td></tr>
+        </tbody>
+      </table>
+      <h3>Nhiệm vụ 1: Hạ tầng IPv6</h3>
+      <p>• Bật định tuyến IPv6 trên cả R1 và R2.<br>
+         • Cấu hình Global Unicast và Link-Local tĩnh theo quy tắc <code>fe80::X</code> (X là số thứ tự Router).<br>
+         • Xác định đầu cáp DCE trên Serial (<code>show controllers s0/0/0</code>) và cấp <code>clock rate 64000</code>.</p>
+      <h3>Nhiệm vụ 2: Định tuyến động OSPFv3</h3>
+      <p>• Kích hoạt OSPFv3 Process ID <strong>10</strong>, Router-ID dạng <code>X.X.X.X</code>, đưa tất cả cổng hoạt động vào <strong>Area 0</strong>.</p>
+      <h3>Nhiệm vụ 3 &amp; 4: Thiết bị đầu cuối &amp; Kiểm tra</h3>
+      <p>• Bật <strong>Auto Config (SLAAC)</strong> cho PC1 và PC2.<br>
+         • Kiểm tra <code>show ipv6 route</code> và <strong>Ping từ PC1 sang PC2</strong>.</p>
+    </div>
+  `;
+}
+
+
+// ==================== TRẠNG THÁI LÕI LAB 04 (TCP & UDP - DNS & HTTP) ====================
+function createInitialLab4State() {
+  return {
+    simMode: false,
+    simRunning: false,
+    simLog: 'Chế độ Simulation (Bộ lọc: TCP, UDP, HTTP, DNS). Bấm một trong hai nút bên trên để quan sát gói tin và PDU Details.',
+    devices: {
+      PC0: {
+        id: 'PC0', type: 'PC', x: 140, y: 195,
+        ip: '', mask: '', gw: '', dns: '',
+        cmdLog: 'Cisco Packet Tracer PC Command Line 1.0\n\nC:\\> ',
+        browserUrl: '',
+        browserHtml: '<p style="color:#64748b; padding:12px;">Nhập địa chỉ URL rồi bấm <strong>Go</strong>.</p>'
+      },
+      Switch0: { id: 'Switch0', type: 'Switch', model: '2960-24TT', x: 520, y: 95 },
+      Server0: {
+        id: 'Server0', type: 'Server', model: 'Server-PT', x: 670, y: 270,
+        ip: '', mask: '',
+        dnsEnabled: false,
+        dnsRecords: [], // { name, address }
+        httpEnabled: true
+      }
+    },
+    pduHistory: [],
+    tasksDone: { pingOk: false, nslookupOk: false, webOk: false }
+  };
+}
+
+let lab4 = createInitialLab4State();
+
+function resetLab4() {
+  lab4 = createInitialLab4State();
+  renderView();
+}
+
+function isLab4NetOk() {
+  const pc = lab4.devices.PC0;
+  const sv = lab4.devices.Server0;
+  return isValidIPv4(pc.ip) && isValidIPv4(pc.mask) &&
+         isValidIPv4(sv.ip) && isValidIPv4(sv.mask) &&
+         pc.ip !== sv.ip && sameSubnet(pc.ip, pc.mask, sv.ip, sv.mask);
+}
+
+function resolveLab4Dns(domain) {
+  const pc = lab4.devices.PC0;
+  const sv = lab4.devices.Server0;
+  if (!isLab4NetOk()) return { ok: false, reason: 'PC0 và Server0 chưa thông mạng (kiểm tra IP/Subnet Mask).' };
+  if (pc.dns !== sv.ip) return { ok: false, reason: `DNS Server trên PC0 (${pc.dns || 'trống'}) không trỏ tới Server0.` };
+  if (!sv.dnsEnabled) return { ok: false, reason: 'Dịch vụ DNS trên Server0 đang TẮT (OFF).' };
+  const rec = sv.dnsRecords.find(r => r.name.toLowerCase() === domain.toLowerCase());
+  if (!rec) return { ok: false, reason: `Không tìm thấy bản ghi A Record cho "${domain}" trên Server0.` };
+  return { ok: true, ip: rec.address };
+}
+
+// ==================== CHẤM ĐIỂM TỰ ĐỘNG LAB 04 (ASSESSMENT TREE) ====================
+function evaluateLab4() {
+  const pc = lab4.devices.PC0;
+  const sv = lab4.devices.Server0;
+  const hasTestRec = sv.dnsRecords.some(r => r.name.toLowerCase() === 'test.com' && r.address === '172.16.10.94');
+
+  const items = [
+    { name: 'PC0: IP Address 172.16.10.65 & Subnet Mask 255.255.255.224', pass: pc.ip === '172.16.10.65' && pc.mask === '255.255.255.224' },
+    { name: 'PC0: DNS Server IP trỏ về 172.16.10.94', pass: pc.dns === '172.16.10.94' },
+    { name: 'Server0: IP Address 172.16.10.94 & Subnet Mask 255.255.255.224', pass: sv.ip === '172.16.10.94' && sv.mask === '255.255.255.224' },
+    { name: 'Server0: Bật dịch vụ DNS (ON) & thêm A Record test.com → 172.16.10.94', pass: sv.dnsEnabled && hasTestRec },
+    { name: 'Kiểm tra Realtime: Ping thành công từ PC0 tới Server0 (172.16.10.94)', pass: lab4.tasksDone.pingOk },
+    { name: 'Kiểm tra DNS & Web: Chạy nslookup test.com và mở http://test.com/hocvui.html', pass: lab4.tasksDone.nslookupOk && lab4.tasksDone.webOk }
+  ];
+
+  const passed = items.filter(i => i.pass).length;
+  return { items, passed, total: items.length, percent: Math.round((passed / items.length) * 100) };
+}
+
+// ==================== RENDER SƠ ĐỒ LAB 04 ====================
+function renderLab4(container) {
+  const score = evaluateLab4();
+  const pc = lab4.devices.PC0;
+  const sw = lab4.devices.Switch0;
+  const sv = lab4.devices.Server0;
+
+  container.innerHTML = `
+    <div class="pt-frame">
+      <div class="pt-menu">
+        <div><span>File</span><span>Edit</span><span>Options</span><span>View</span><span>Tools</span><span>Window</span><span>Help</span></div>
+        <div><strong>Cisco Packet Tracer</strong> — Lab 04: Phân tích TCP &amp; UDP (DNS &amp; HTTP)</div>
+      </div>
+
+      <div class="pt-iconbar">
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('inst')">📄 Đề bài Lab 04</button>
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('score')">✅ Chấm điểm: <strong>${score.percent}%</strong> (${score.passed}/${score.total})</button>
+        <span style="font-size:12px; color:#334155;">👉 Bấm <strong>PC0</strong> (IP / CMD / Web Browser) • Bấm <strong>Server0</strong> (IP / Dịch vụ DNS &amp; HTTP)</span>
+        <button class="pt-tool-btn" style="margin-left:auto;" onclick="resetLab4()">🔄 Làm lại Lab 04</button>
+      </div>
+
+      <div class="pt-logical-canvas">
+        <svg viewBox="0 0 900 450" width="100%" height="100%">
+          <!-- PC0 <-> Switch0 -->
+          <line x1="${pc.x + 28}" y1="${pc.y + 20}" x2="${sw.x + 30}" y2="${sw.y + 22}" stroke="#111827" stroke-width="2.4"/>
+          <circle cx="${pc.x + 85}" cy="${pc.y + 5}" r="5" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+          <circle cx="${sw.x - 26}" cy="${sw.y + 36}" r="5" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+
+          <!-- Switch0 <-> Server0 -->
+          <line x1="${sw.x + 30}" y1="${sw.y + 22}" x2="${sv.x + 28}" y2="${sv.y + 22}" stroke="#111827" stroke-width="2.4"/>
+          <circle cx="${sw.x + 56}" cy="${sw.y + 52}" r="5" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+          <circle cx="${sv.x + 3}" cy="${sv.y - 6}" r="5" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+
+          <!-- PC0 -->
+          <g class="pt-node" transform="translate(${pc.x}, ${pc.y})" onclick="openLab4DeviceModal('PC0')">
+            <rect x="10" y="4" width="36" height="24" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+            <rect x="14" y="8" width="28" height="16" fill="#e0f2fe"/>
+            <rect x="6" y="30" width="44" height="7" rx="1" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+            <text x="28" y="51" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">PC0</text>
+            <text x="28" y="64" text-anchor="middle" font-size="10" fill="${pc.ip ? '#0369a1' : '#94a3b8'}" font-weight="600">${pc.ip || 'Chưa đặt IP'}</text>
+          </g>
+
+          <!-- Switch0 -->
+          <g class="pt-node" transform="translate(${sw.x}, ${sw.y})">
+            <polygon points="4,12 52,12 60,20 12,20" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+            <rect x="4" y="20" width="48" height="16" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+            <polygon points="52,12 60,20 60,36 52,28" fill="#0369a1" stroke="#0369a1" stroke-width="1.5"/>
+            <text x="32" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Switch0</text>
+            <text x="32" y="64" text-anchor="middle" font-size="10" fill="#475569">2960-24TT</text>
+          </g>
+
+          <!-- Server0 -->
+          <g class="pt-node" transform="translate(${sv.x}, ${sv.y})" onclick="openLab4DeviceModal('Server0')">
+            <rect x="16" y="4" width="24" height="36" rx="2" fill="#0284c7" stroke="#0f3d68" stroke-width="1.8"/>
+            <line x1="20" y1="11" x2="36" y2="11" stroke="#bae6fd" stroke-width="2"/>
+            <line x1="20" y1="17" x2="36" y2="17" stroke="#bae6fd" stroke-width="2"/>
+            <circle cx="22" cy="33" r="2" fill="#4ade80"/>
+            <text x="28" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Server0</text>
+            <text x="28" y="67" text-anchor="middle" font-size="10" fill="${sv.ip ? '#0369a1' : '#94a3b8'}" font-weight="600">${sv.ip || 'Chưa đặt IP'}</text>
+          </g>
+
+          <g id="l4-sim-layer"></g>
+        </svg>
+
+        ${lab4.simMode ? `
+          <div class="pt-sim-panel" style="width:320px;">
+            <h4>⏱ Simulation Mode (Filters: TCP, UDP, HTTP, DNS)</h4>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <button class="btn-primary" style="flex:1; padding:5px 6px; font-size:11px; background:#7c3aed;" onclick="runLab4Sim('udp')">▶ DNS (UDP)</button>
+              <button class="btn-primary" style="flex:1; padding:5px 6px; font-size:11px;" onclick="runLab4Sim('tcp')">▶ Web (TCP + HTTP)</button>
+            </div>
+            <div class="pt-sim-log" id="l4-sim-log">${lab4.simLog}</div>
+          </div>
+        ` : ''}
+
+        <div class="pt-wizard-badge" onclick="openWizardModal('score')">
+          <div style="font-size:24px;">🧙‍♂️</div>
+          <span>Activity Wizard<br><span style="color:${score.percent === 100 ? '#16a34a' : '#0284c7'};">Hoàn thành: ${score.percent}%</span></span>
+        </div>
+
+        <div class="pt-realtime-pill">
+          <button class="pt-badge-btn ${!lab4.simMode ? 'active' : ''}" onclick="lab4.simMode=false; renderView();">🕒 Realtime</button>
+          <button class="pt-badge-btn ${lab4.simMode ? 'active' : ''}" onclick="lab4.simMode=true; renderView();">⏱ Simulation</button>
+        </div>
+      </div>
+
+      <div class="pt-bottom-dock">
+        <div class="pt-cable-dock">
+          <span><strong>Mạng:</strong> <code>172.16.10.64/27</code></span>
+          <span>• DNS: <code>${sv.dnsEnabled ? 'ON 🟢' : 'OFF 🔴'}</code></span>
+        </div>
+        <div class="pt-pdu-table">
+          <table>
+            <thead><tr><th>TT</th><th>Kết quả</th><th>Nguồn</th><th>Đích</th><th>Giao thức</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              ${lab4.pduHistory.length === 0
+                ? '<tr><td colspan="6" style="text-align:center; color:#64748b;">Chưa có gói tin nào.</td></tr>'
+                : lab4.pduHistory.slice().reverse().map(p => `
+                  <tr>
+                    <td>${p.ok ? '🟢' : '🔴'}</td>
+                    <td style="font-weight:700; color:${p.ok ? '#16a34a' : '#dc2626'};">${p.ok ? 'Successful' : 'Failed'}</td>
+                    <td>${p.src}</td><td>${p.dst}</td><td>${p.type}</td><td>${p.note}</td>
+                  </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== SIMULATION TCP VS UDP (LAB 04) ====================
+function runLab4Sim(kind) {
+  if (lab4.simRunning) return;
+  const dnsRes = resolveLab4Dns('test.com');
+  if (!dnsRes.ok) {
+    lab4.simLog = `❌ Không thể mô phỏng: ${dnsRes.reason}`;
+    renderView();
+    return;
+  }
+
+  lab4.simRunning = true;
+  const layer = document.getElementById('l4-sim-layer');
+  const logBox = document.getElementById('l4-sim-log');
+  const pt = id => { const d = lab4.devices[id]; return { cx: d.x + 28, cy: d.y + 22 }; };
+
+  function move(fromId, toId, color, text, dur, next) {
+    const p1 = pt(fromId), p2 = pt(toId);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = `<rect x="-24" y="-9" width="48" height="18" rx="4" fill="${color}" stroke="#0f172a" stroke-width="1.2"/><text x="0" y="3" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${text}</text>`;
+    layer.appendChild(g);
+    const t0 = performance.now();
+    function step(now) {
+      const k = Math.min((now - t0) / dur, 1);
+      g.setAttribute('transform', `translate(${p1.cx + (p2.cx - p1.cx) * k}, ${p1.cy + (p2.cy - p1.cy) * k})`);
+      if (k < 1) requestAnimationFrame(step);
+      else { g.remove(); if (next) next(); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  const hop = (a, b, col, txt, cb) => move(a, 'Switch0', col, txt, 500, () => move('Switch0', b, col, txt, 500, cb));
+
+  if (kind === 'udp') {
+    logBox.innerHTML = '<strong>[UDP - Không kết nối]</strong> PC0 gửi thẳng gói <code>DNS Query (test.com)</code> tới Server0 (Layer 4: <strong>UDP</strong>, Dst Port: <strong>53</strong> — không có bước bắt tay).';
+    hop('PC0', 'Server0', '#7c3aed', 'DNS/UDP', () => {
+      logBox.innerHTML += '<br><strong>Phản hồi:</strong> Server0 trả lời ngay <code>test.com = ' + dnsRes.ip + '</code> qua UDP.';
+      hop('Server0', 'PC0', '#16a34a', 'DNS Rep', () => {
+        lab4.simLog = logBox.innerHTML;
+        lab4.simRunning = false;
+      });
+    });
+  } else {
+    logBox.innerHTML = '<strong>Bước 1/3 (TCP 3-Way Handshake):</strong> PC0 gửi <code>TCP SYN</code> tới Port 80 (HTTP chưa được gửi đi ngay).';
+    hop('PC0', 'Server0', '#0284c7', 'TCP SYN', () => {
+      logBox.innerHTML = '<strong>Bước 2/3 (TCP 3-Way Handshake):</strong> Server0 phản hồi <code>TCP SYN-ACK</code> xác nhận sẵn sàng.';
+      hop('Server0', 'PC0', '#0284c7', 'SYN-ACK', () => {
+        logBox.innerHTML = '<strong>Bước 3/3 (TCP 3-Way Handshake):</strong> PC0 gửi <code>TCP ACK</code> hoàn tất thiết lập kết nối tin cậy!';
+        hop('PC0', 'Server0', '#0284c7', 'TCP ACK', () => {
+          logBox.innerHTML = '<strong>Truyền dữ liệu:</strong> Kết nối TCP đã mở → PC0 gửi <code>HTTP GET /hocvui.html</code> và nhận <code>200 OK</code>!';
+          hop('PC0', 'Server0', '#16a34a', 'HTTP GET', () => {
+            hop('Server0', 'PC0', '#16a34a', 'HTTP 200', () => {
+              lab4.simLog = logBox.innerHTML;
+              lab4.simRunning = false;
+            });
+          });
+        });
+      });
+    });
+  }
+}
+
+// ==================== POPUP THIẾT BỊ LAB 04 (PC0 & SERVER0) ====================
+function openLab4DeviceModal(devId) {
+  const dev = lab4.devices[devId];
+  activeDevice = devId;
+  activeDevType = dev.type;
+  document.getElementById('pt-modal-title').innerText = `${devId} (${dev.type}) — Lab 04`;
+  const tabsEl = document.getElementById('pt-modal-tabs');
+
+  if (dev.type === 'PC') {
+    tabsEl.innerHTML = `
+      <div class="pt-dtab active" id="tab-l4-ip" onclick="switchLab4DevTab('ip')">IP Configuration</div>
+      <div class="pt-dtab" id="tab-l4-cmd" onclick="switchLab4DevTab('cmd')">Command Prompt</div>
+      <div class="pt-dtab" id="tab-l4-web" onclick="switchLab4DevTab('web')">Web Browser</div>
+    `;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab4DevTab('ip');
+  } else {
+    tabsEl.innerHTML = `
+      <div class="pt-dtab active" id="tab-l4-ip" onclick="switchLab4DevTab('ip')">IP Configuration</div>
+      <div class="pt-dtab" id="tab-l4-srv" onclick="switchLab4DevTab('srv')">Services (DNS / HTTP)</div>
+    `;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab4DevTab('ip');
+  }
+}
+
+function switchLab4DevTab(tab) {
+  ['ip', 'cmd', 'web', 'srv'].forEach(t => {
+    const el = document.getElementById('tab-l4-' + t);
+    if (el) el.classList.toggle('active', t === tab);
+  });
+  const dev = lab4.devices[activeDevice];
+  const body = document.getElementById('pt-modal-body');
+
+  if (tab === 'ip') {
+    body.innerHTML = `
+      <div class="ip-form">
+        <h3 style="margin-bottom:12px;">Cấu hình IP — ${dev.id}</h3>
+        <div class="ip-row"><label><strong>IPv4 Address:</strong></label><input id="l4-ip" value="${escapeHtml(dev.ip)}"></div>
+        <div class="ip-row"><label><strong>Subnet Mask:</strong></label><input id="l4-mask" value="${escapeHtml(dev.mask)}"></div>
+        ${dev.type === 'PC' ? `<div class="ip-row"><label><strong>DNS Server:</strong></label><input id="l4-dns" value="${escapeHtml(dev.dns)}"></div>` : ''}
+        <button class="btn-primary" onclick="saveLab4Ip()">Lưu cấu hình IP</button>
+        <div class="status-msg" id="l4-ip-msg"></div>
+      </div>
+    `;
+  } else if (tab === 'cmd') {
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="l4-cmd-scroll">${escapeHtml(dev.cmdLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">C:\\&gt;</span>
+          <input id="l4-cmd-in" onkeydown="if(event.key==='Enter') execLab4PcCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('l4-cmd-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('l4-cmd-in').focus();
+  } else if (tab === 'web') {
+    body.innerHTML = `
+      <div style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+        <div style="background:#f1f5f9; padding:8px; display:flex; gap:6px; border-bottom:1px solid #cbd5e1;">
+          <span style="font-size:12px; font-weight:700; align-self:center;">URL:</span>
+          <input id="l4-url" value="${escapeHtml(dev.browserUrl)}" style="flex:1; padding:5px 8px; border:1px solid #94a3b8; border-radius:4px; font-family:var(--mono); font-size:12.5px;" onkeydown="if(event.key==='Enter') openLab4Url()">
+          <button class="btn-primary" style="padding:5px 14px;" onclick="openLab4Url()">Go</button>
+        </div>
+        <div style="min-height:260px; padding:14px; background:#fff;" id="l4-web-view">${dev.browserHtml}</div>
+      </div>
+    `;
+  } else if (tab === 'srv') {
+    body.innerHTML = `
+      <div class="inst-doc">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:12px;">
+          <div><strong>Dịch vụ DNS (Port 53/UDP):</strong></div>
+          <div>
+            <label style="margin-right:12px; cursor:pointer;"><input type="radio" name="dnsOn" ${dev.dnsEnabled ? 'checked' : ''} onchange="lab4.devices.Server0.dnsEnabled=true; renderView();"> ON</label>
+            <label style="cursor:pointer;"><input type="radio" name="dnsOn" ${!dev.dnsEnabled ? 'checked' : ''} onchange="lab4.devices.Server0.dnsEnabled=false; renderView();"> OFF</label>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <input id="l4-dns-name" placeholder="Name (vd: test.com)" style="flex:1; padding:6px 8px; border:1px solid #94a3b8; border-radius:4px; font-family:var(--mono);">
+          <input id="l4-dns-addr" placeholder="IP Address" style="flex:1; padding:6px 8px; border:1px solid #94a3b8; border-radius:4px; font-family:var(--mono);">
+          <button class="btn-primary" onclick="addLab4DnsRecord()">+ Add A Record</button>
+        </div>
+        <table>
+          <thead><tr><th>Domain Name</th><th>Type</th><th>IP Address</th><th>Thao tác</th></tr></thead>
+          <tbody>
+            ${dev.dnsRecords.length === 0
+              ? '<tr><td colspan="4" style="color:#64748b;">Chưa có bản ghi DNS nào.</td></tr>'
+              : dev.dnsRecords.map((r, i) => `<tr><td><code>${escapeHtml(r.name)}</code></td><td>A Record</td><td><code>${escapeHtml(r.address)}</code></td><td><button class="pt-tool-btn danger" onclick="delLab4DnsRecord(${i})">Xóa</button></td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="background:#f0fdf4; border:1px solid #86efac; padding:8px 12px; border-radius:6px; font-size:12.5px;">
+          <strong>Dịch vụ HTTP (Port 80/TCP):</strong> Đang bật (ON) — Sẵn sàng phục vụ tệp <code>hocvui.html</code>.
+        </div>
+      </div>
+    `;
+  }
+}
+
+function saveLab4Ip() {
+  const dev = lab4.devices[activeDevice];
+  const ip = document.getElementById('l4-ip').value.trim();
+  const mask = document.getElementById('l4-mask').value.trim();
+  const dnsEl = document.getElementById('l4-dns');
+  const dns = dnsEl ? dnsEl.value.trim() : '';
+  const msg = document.getElementById('l4-ip-msg');
+
+  if (!isValidIPv4(ip) || !isValidIPv4(mask)) {
+    msg.style.color = '#dc2626';
+    msg.innerText = '❌ IP Address hoặc Subnet Mask không hợp lệ.';
+    return;
+  }
+  if (dev.type === 'PC' && dns && !isValidIPv4(dns)) {
+    msg.style.color = '#dc2626';
+    msg.innerText = '❌ Địa chỉ DNS Server không hợp lệ.';
+    return;
+  }
+  dev.ip = ip; dev.mask = mask;
+  if (dev.type === 'PC') dev.dns = dns;
+  msg.style.color = '#16a34a';
+  msg.innerText = `✅ Đã lưu cấu hình IP cho ${dev.id}.`;
+  renderView();
+}
+
+function addLab4DnsRecord() {
+  const name = document.getElementById('l4-dns-name').value.trim();
+  const addr = document.getElementById('l4-dns-addr').value.trim();
+  if (!name || !isValidIPv4(addr)) { alert('Vui lòng nhập Domain và địa chỉ IPv4 hợp lệ!'); return; }
+  const sv = lab4.devices.Server0;
+  sv.dnsRecords = sv.dnsRecords.filter(r => r.name.toLowerCase() !== name.toLowerCase());
+  sv.dnsRecords.push({ name, address: addr });
+  renderView();
+  switchLab4DevTab('srv');
+}
+
+function delLab4DnsRecord(idx) {
+  lab4.devices.Server0.dnsRecords.splice(idx, 1);
+  renderView();
+  switchLab4DevTab('srv');
+}
+
+function execLab4PcCmd(raw) {
+  const cmd = raw.trim();
+  if (!cmd) return;
+  const dev = lab4.devices.PC0;
+  const sv = lab4.devices.Server0;
+  const low = cmd.toLowerCase();
+  let out = '';
+
+  if (low === 'cls' || low === 'clear') {
+    dev.cmdLog = 'C:\\> ';
+    switchLab4DevTab('cmd');
+    return;
+  } else if (low === 'ipconfig') {
+    out = `IPv4 Address......: ${dev.ip || '(Chưa đặt)'}\nSubnet Mask.......: ${dev.mask || '(Chưa đặt)'}\nDNS Server........: ${dev.dns || '(Chưa đặt)'}`;
+  } else if (low.startsWith('ping ')) {
+    const ip = cmd.split(/\s+/)[1];
+    if (isLab4NetOk() && ip === sv.ip) {
+      out = `Pinging ${ip} with 32 bytes of data:\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+      lab4.pduHistory.push({ ok: true, src: 'PC0', dst: 'Server0', type: 'ICMP', note: 'Thông mạng' });
+      if (ip === '172.16.10.94') lab4.tasksDone.pingOk = true;
+    } else {
+      out = `Pinging ${ip} with 32 bytes of data:\nRequest timed out.\nRequest timed out.`;
+      lab4.pduHistory.push({ ok: false, src: 'PC0', dst: ip, type: 'ICMP', note: 'Chưa thông mạng hoặc sai IP đích' });
+    }
+  } else if (low.startsWith('nslookup ')) {
+    const domain = cmd.split(/\s+/)[1];
+    const res = resolveLab4Dns(domain);
+    if (res.ok) {
+      out = `Server:  Server0\nAddress: ${sv.ip}\n\nName:    ${domain}\nAddress: ${res.ip}`;
+      lab4.pduHistory.push({ ok: true, src: 'PC0', dst: 'Server0', type: 'DNS (UDP)', note: `${domain} → ${res.ip}` });
+      if (domain.toLowerCase() === 'test.com' && res.ip === '172.16.10.94') lab4.tasksDone.nslookupOk = true;
+    } else {
+      out = `DNS request timed out.\n(${res.reason})`;
+      lab4.pduHistory.push({ ok: false, src: 'PC0', dst: 'DNS', type: 'DNS (UDP)', note: res.reason });
+    }
+  } else {
+    out = `'${cmd}' is not recognized as an internal or external command.`;
+  }
+
+  dev.cmdLog += `${cmd}\n${out}\n\nC:\\> `;
+  renderView();
+  switchLab4DevTab('cmd');
+}
+
+function openLab4Url() {
+  const dev = lab4.devices.PC0;
+  const sv = lab4.devices.Server0;
+  const url = document.getElementById('l4-url').value.trim();
+  dev.browserUrl = url;
+  const clean = url.replace(/^https?:\/\//i, '');
+  const [host, path] = clean.split('/');
+  const res = resolveLab4Dns(host);
+
+  if (!res.ok) {
+    dev.browserHtml = `<div style="color:#dc2626; font-weight:700;">Host Name Unresolved</div><p style="font-size:12.5px; color:#475569; margin-top:6px;">${escapeHtml(res.reason)}</p>`;
+    lab4.pduHistory.push({ ok: false, src: 'PC0', dst: host, type: 'HTTP/DNS', note: res.reason });
+  } else if (res.ip !== sv.ip) {
+    dev.browserHtml = `<div style="color:#dc2626; font-weight:700;">Request Timeout</div><p style="font-size:12.5px; color:#475569;">Bản ghi DNS trỏ tới ${res.ip}, không phải IP của Server0.</p>`;
+  } else {
+    dev.browserHtml = `
+      <div style="border:2px solid #0284c7; border-radius:8px; padding:16px; background:#f0f9ff;">
+        <h3 style="color:#0369a1; margin-bottom:8px;">🎉 Chúc mừng! Bạn đã kết nối thành công tới ${escapeHtml(host)}</h3>
+        <p style="font-size:13px; color:#1e293b; line-height:1.6;">
+          Trang <code>/${escapeHtml(path || 'index.html')}</code> được tải về qua giao thức <strong>HTTP (TCP Port 80)</strong> sau khi hoàn tất bắt tay 3 bước <strong>SYN → SYN-ACK → ACK</strong>.<br><br>
+          <strong>Câu hỏi Bonus:</strong> Tại sao DNS lại chọn <strong>UDP</strong> (nhanh, không bắt tay) còn HTTP lại chọn <strong>TCP</strong> (tin cậy, có bắt tay 3 bước)?
+        </p>
+      </div>
+    `;
+    lab4.pduHistory.push({ ok: true, src: 'PC0', dst: 'Server0', type: 'HTTP (TCP)', note: `200 OK — ${url}` });
+    if (host.toLowerCase() === 'test.com' && (path || '').toLowerCase() === 'hocvui.html') {
+      lab4.tasksDone.webOk = true;
+    }
+  }
+  renderView();
+  switchLab4DevTab('web');
+}
+
+function getLab4InstructionsHtml() {
+  return `
+    <div class="inst-doc">
+      <h2>1. Tình Huống &amp; Không gian địa chỉ</h2>
+      <p>Thiết lập <strong>PC0 (Client)</strong> và <strong>Server0 (HTTP &amp; DNS)</strong> trong đường mạng <code>172.16.10.64/27</code>.</p>
+      <h2>2. Yêu Cầu Thiết Lập</h2>
+      <p>• <strong>Subnet Mask:</strong> Tự quy đổi <code>/27</code> ra số thập phân.<br>
+         • <strong>PC0:</strong> Gán địa chỉ IP khả dụng <strong>ĐẦU TIÊN</strong> trong đường mạng trên và cấu hình DNS Server.<br>
+         • <strong>Server0:</strong> Gán địa chỉ IP khả dụng <strong>CUỐI CÙNG</strong>; bật dịch vụ <strong>DNS</strong> và tạo bản ghi A Record cho domain <code>test.com</code>.</p>
+      <h2>3. Nhiệm Vụ Thực Hành</h2>
+      <p>• <strong>Realtime:</strong> Chạy <code>ping</code> từ PC0 tới Server0 và chạy <code>nslookup test.com</code>.<br>
+         • <strong>Web Browser:</strong> Truy cập <code>http://test.com/hocvui.html</code>.<br>
+         • <strong>Simulation Mode:</strong> Quan sát sự khác biệt giữa <strong>DNS (UDP)</strong> và <strong>HTTP (TCP 3-Way Handshake)</strong>.</p>
+    </div>
+  `;
+}
+
+// ==================== TRẠNG THÁI LÕI LAB 05 (DHCP, HTTP/HTTPS, DNS) ====================
+function createInitialLab5State() {
+  const makeClient = (id, type, x, y, offset) => ({
+    id, type, x, y, offset,
+    mode: 'static', // 'static' | 'dhcp'
+    ip: '', mask: '', gw: '', dns: '',
+    cmdLog: 'Cisco Packet Tracer PC Command Line 1.0\n\nC:\\> ',
+    browserUrl: '',
+    browserHtml: '<p style="color:#64748b; padding:12px;">Nhập URL (ví dụ: <code>http://www.lab5.local</code> hoặc <code>https://www.lab5.local</code>) rồi bấm <strong>Go</strong>.</p>'
+  });
+
+  return {
+    devices: {
+      Router0: {
+        id: 'Router0', type: 'Router', model: '2911', x: 520, y: 210,
+        hostname: 'Router',
+        ifs: { 'Gi0/0': { ip: '', mask: '', up: false } },
+        cliMode: 'user', curIf: '',
+        cliLog: 'Cisco IOS Software, C2900 Software (C2900-UNIVERSALK9-M)\nPress RETURN to get started!\n\nRouter> '
+      },
+      Switch0: { id: 'Switch0', type: 'Switch', model: '2960-24TT', x: 250, y: 210 },
+      'DHCP-Server': {
+        id: 'DHCP-Server', type: 'Server', role: 'dhcp', x: 150, y: 40,
+        ip: '', mask: '', gw: '', dns: '',
+        dhcp: { enabled: false, gw: '', dns: '', startIp: '', mask: '255.255.255.0', maxUsers: '' }
+      },
+      'Web-Server': {
+        id: 'Web-Server', type: 'Server', role: 'web', x: 420, y: 40,
+        ip: '', mask: '', gw: '', dns: '',
+        web: { httpOn: false, httpsOn: false, indexHtml: '<h2>Welcome to Cisco Packet Tracer</h2>\n<p>Trang web mặc định của Web-Server.</p>' }
+      },
+      'DNS-Server': {
+        id: 'DNS-Server', type: 'Server', role: 'dns', x: 700, y: 40,
+        ip: '', mask: '', gw: '', dns: '',
+        dnsSvc: { enabled: false, records: [] }
+      },
+      'PC-A': makeClient('PC-A', 'PC', 120, 355, 0),
+      'Laptop-A': makeClient('Laptop-A', 'Laptop', 420, 355, 1),
+      'PC-B': makeClient('PC-B', 'PC', 720, 355, 2)
+    },
+    pduHistory: [],
+    tasksDone: { httpOk: false, httpsOk: false }
+  };
+}
+
+let lab5 = createInitialLab5State();
+
+function resetLab5() {
+  lab5 = createInitialLab5State();
+  renderView();
+}
+
+function lab5RouterPrompt(r) {
+  const h = r.hostname || 'Router';
+  if (r.cliMode === 'user') return `${h}>`;
+  if (r.cliMode === 'priv') return `${h}#`;
+  if (r.cliMode === 'config') return `${h}(config)#`;
+  if (r.cliMode === 'if') return `${h}(config-if)#`;
+  return `${h}#`;
+}
+
+// Cấp phát IP động cho Client từ DHCP-Server (nếu chưa cấu hình đúng sẽ nhận APIPA 169.254.x.x)
+function requestLab5Dhcp(client) {
+  const srv = lab5.devices['DHCP-Server'];
+  const cfg = srv.dhcp;
+  if (srv.ip && isValidIPv4(srv.ip) && isValidIPv4(srv.mask) &&
+      cfg.enabled && isValidIPv4(cfg.startIp) && isValidIPv4(cfg.mask) && Number(cfg.maxUsers) > 0) {
+    const octs = cfg.startIp.split('.').map(Number);
+    octs[3] = Math.min(254, octs[3] + client.offset);
+    client.ip = octs.join('.');
+    client.mask = cfg.mask;
+    client.gw = cfg.gw;
+    client.dns = cfg.dns;
+    return true;
+  } else {
+    client.ip = `169.254.${12 + client.offset * 30}.${100 + client.offset * 15}`;
+    client.mask = '255.255.0.0';
+    client.gw = '0.0.0.0';
+    client.dns = '0.0.0.0';
+    return false;
+  }
+}
+
+// ==================== CHẤM ĐIỂM TỰ ĐỘNG LAB 05 ====================
+function evaluateLab5() {
+  const d = lab5.devices;
+  const r0 = d.Router0;
+  const dhcp = d['DHCP-Server'];
+  const web = d['Web-Server'];
+  const dns = d['DNS-Server'];
+
+  const srvIpOk = (s, ip) => s.ip === ip && s.mask === '255.255.255.0' && s.gw === '192.168.1.1' && s.dns === '192.168.1.11';
+  const clientOk = (c) => c.mode === 'dhcp' && c.ip.startsWith('192.168.1.10') && c.mask === '255.255.255.0' && c.gw === '192.168.1.1' && c.dns === '192.168.1.11';
+  const hasDnsRec = dns.dnsSvc.records.some(x => x.name.toLowerCase() === 'www.lab5.local' && x.address === '192.168.1.10');
+
+  const items = [
+    { name: 'Router0: Cấu hình Gi0/0 IP 192.168.1.1 / 255.255.255.0 & Port UP', pass: r0.ifs['Gi0/0'].up && r0.ifs['Gi0/0'].ip === '192.168.1.1' && r0.ifs['Gi0/0'].mask === '255.255.255.0' },
+    { name: 'DHCP-Server: IP tĩnh 192.168.1.2 / 255.255.255.0 / GW .1.1 / DNS .1.11', pass: srvIpOk(dhcp, '192.168.1.2') },
+    { name: 'Web-Server: IP tĩnh 192.168.1.10 / 255.255.255.0 / GW .1.1 / DNS .1.11', pass: srvIpOk(web, '192.168.1.10') },
+    { name: 'DNS-Server: IP tĩnh 192.168.1.11 / 255.255.255.0 / GW .1.1 / DNS .1.11', pass: srvIpOk(dns, '192.168.1.11') },
+    { name: 'Dịch vụ DHCP: Bật ON, Start IP 192.168.1.100, Max 50, GW .1.1, DNS .1.11', pass: dhcp.dhcp.enabled && dhcp.dhcp.startIp === '192.168.1.100' && Number(dhcp.dhcp.maxUsers) === 50 && dhcp.dhcp.gw === '192.168.1.1' && dhcp.dhcp.dns === '192.168.1.11' },
+    { name: 'Dịch vụ Web: Bật cả HTTP & HTTPS, sửa index.html chứa "LAB 5 - APPLICATION LAYER SERVICES"', pass: web.web.httpOn && web.web.httpsOn && web.web.indexHtml.toUpperCase().includes('LAB 5 - APPLICATION LAYER SERVICES') },
+    { name: 'Dịch vụ DNS: Bật ON & thêm A Record www.lab5.local → 192.168.1.10', pass: dns.dnsSvc.enabled && hasDnsRec },
+    { name: 'Clients (PC-A, Laptop-A, PC-B): Nhận IP động thành công từ DHCP Server', pass: clientOk(d['PC-A']) && clientOk(d['Laptop-A']) && clientOk(d['PC-B']) },
+    { name: 'Kiểm tra Web: Truy cập thành công cả http://www.lab5.local và https://www.lab5.local', pass: lab5.tasksDone.httpOk && lab5.tasksDone.httpsOk }
+  ];
+
+  const passed = items.filter(i => i.pass).length;
+  return { items, passed, total: items.length, percent: Math.round((passed / items.length) * 100) };
+}
+
+// ==================== RENDER SƠ ĐỒ LAB 05 ====================
+function renderLab5(container) {
+  const score = evaluateLab5();
+  const d = lab5.devices;
+  const sw = d.Switch0;
+  const r0 = d.Router0;
+
+  const link = (a, b, up) => {
+    const p1 = { cx: a.x + 28, cy: a.y + 22 };
+    const p2 = { cx: b.x + 28, cy: b.y + 22 };
+    const d1x = p1.cx + (p2.cx - p1.cx) * 0.16, d1y = p1.cy + (p2.cy - p1.cy) * 0.16;
+    const d2x = p2.cx - (p2.cx - p1.cx) * 0.16, d2y = p2.cy - (p2.cy - p1.cy) * 0.16;
+    const col = up ? '#22c55e' : '#ef4444';
+    return `
+      <line x1="${p1.cx}" y1="${p1.cy}" x2="${p2.cx}" y2="${p2.cy}" stroke="#111827" stroke-width="2.2"/>
+      <circle cx="${d1x}" cy="${d1y}" r="4.5" fill="${col}" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="${d2x}" cy="${d2y}" r="4.5" fill="${col}" stroke="#0f172a" stroke-width="1"/>
+    `;
+  };
+
+  const srvIcon = (s) => `
+    <g class="pt-node" transform="translate(${s.x}, ${s.y})" onclick="openLab5DeviceModal('${s.id}')">
+      <rect x="16" y="4" width="24" height="36" rx="2" fill="#0284c7" stroke="#0f3d68" stroke-width="1.8"/>
+      <line x1="20" y1="11" x2="36" y2="11" stroke="#bae6fd" stroke-width="2"/>
+      <line x1="20" y1="17" x2="36" y2="17" stroke="#bae6fd" stroke-width="2"/>
+      <circle cx="22" cy="33" r="2" fill="#4ade80"/>
+      <text x="28" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${s.id}</text>
+      <text x="28" y="67" text-anchor="middle" font-size="10" fill="${s.ip ? '#0369a1' : '#94a3b8'}" font-weight="600">${s.ip || 'Chưa đặt IP'}</text>
+    </g>
+  `;
+
+  const clientIcon = (c) => `
+    <g class="pt-node" transform="translate(${c.x}, ${c.y})" onclick="openLab5DeviceModal('${c.id}')">
+      ${c.type === 'Laptop'
+        ? `<rect x="12" y="6" width="32" height="22" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/><rect x="15" y="9" width="26" height="15" fill="#e0f2fe"/><polygon points="6,28 50,28 56,36 0,36" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>`
+        : `<rect x="10" y="4" width="36" height="24" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/><rect x="14" y="8" width="28" height="16" fill="#e0f2fe"/><rect x="6" y="30" width="44" height="7" rx="1" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>`}
+      <text x="28" y="51" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${c.id}</text>
+      <text x="28" y="64" text-anchor="middle" font-size="10" fill="${c.ip && !c.ip.startsWith('169.') ? '#0369a1' : '#94a3b8'}" font-weight="600">${c.ip || 'Chưa có IP'}</text>
+    </g>
+  `;
+
+  container.innerHTML = `
+    <div class="pt-frame">
+      <div class="pt-menu">
+        <div><span>File</span><span>Edit</span><span>Options</span><span>View</span><span>Tools</span><span>Window</span><span>Help</span></div>
+        <div><strong>Cisco Packet Tracer</strong> — Lab 05: Cấu hình Dịch vụ Tầng Ứng dụng (DHCP, HTTP/HTTPS, DNS)</div>
+      </div>
+
+      <div class="pt-iconbar">
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('inst')">📄 Đề bài Lab 05</button>
+        <button class="pt-tool-btn wizard" onclick="openWizardModal('score')">✅ Chấm điểm: <strong>${score.percent}%</strong> (${score.passed}/${score.total})</button>
+        <span style="font-size:12px; color:#334155;">👉 Bấm <strong>Router0</strong> mở CLI • Bấm từng <strong>Server</strong> cấu hình dịch vụ • Bấm <strong>PC / Laptop</strong> nhận DHCP &amp; mở Web</span>
+        <button class="pt-tool-btn" style="margin-left:auto;" onclick="resetLab5()">🔄 Làm lại Lab 05</button>
+      </div>
+
+      <div class="pt-logical-canvas">
+        <svg viewBox="0 0 900 450" width="100%" height="100%">
+          ${link(d['DHCP-Server'], sw, true)}
+          ${link(d['Web-Server'], sw, true)}
+          ${link(d['DNS-Server'], sw, true)}
+          ${link(sw, r0, r0.ifs['Gi0/0'].up)}
+          ${link(sw, d['PC-A'], true)}
+          ${link(sw, d['Laptop-A'], true)}
+          ${link(sw, d['PC-B'], true)}
+
+          <!-- Switch0 -->
+          <g class="pt-node" transform="translate(${sw.x}, ${sw.y})">
+            <polygon points="4,12 52,12 60,20 12,20" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+            <rect x="4" y="20" width="48" height="16" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+            <polygon points="52,12 60,20 60,36 52,28" fill="#0369a1" stroke="#0369a1" stroke-width="1.5"/>
+            <text x="32" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Switch0</text>
+          </g>
+
+          <!-- Router0 -->
+          <g class="pt-node" transform="translate(${r0.x}, ${r0.y})" onclick="openLab5DeviceModal('Router0')">
+            <ellipse cx="28" cy="22" rx="26" ry="15" fill="#1d70b8" stroke="#0f3d68" stroke-width="1.8"/>
+            <path d="M28 7v30M13 13l30 18M43 13L13 31" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <text x="28" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Router0</text>
+            <text x="28" y="65" text-anchor="middle" font-size="10" fill="${r0.ifs['Gi0/0'].ip ? '#0369a1' : '#475569'}">${r0.ifs['Gi0/0'].ip || 'Gi0/0: DOWN'}</text>
+          </g>
+
+          ${srvIcon(d['DHCP-Server'])}${srvIcon(d['Web-Server'])}${srvIcon(d['DNS-Server'])}
+          ${clientIcon(d['PC-A'])}${clientIcon(d['Laptop-A'])}${clientIcon(d['PC-B'])}
+        </svg>
+
+        <div class="pt-wizard-badge" onclick="openWizardModal('score')">
+          <div style="font-size:24px;">🧙‍♂️</div>
+          <span>Activity Wizard<br><span style="color:${score.percent === 100 ? '#16a34a' : '#0284c7'};">Hoàn thành: ${score.percent}%</span></span>
+        </div>
+      </div>
+
+      <div class="pt-bottom-dock">
+        <div class="pt-cable-dock">
+          <span>DHCP: <code>${d['DHCP-Server'].dhcp.enabled ? 'ON 🟢' : 'OFF 🔴'}</code></span>
+          <span>Web: <code>${d['Web-Server'].web.httpOn && d['Web-Server'].web.httpsOn ? 'HTTP/S 🟢' : 'OFF 🔴'}</code></span>
+          <span>DNS: <code>${d['DNS-Server'].dnsSvc.enabled ? 'ON 🟢' : 'OFF 🔴'}</code></span>
+        </div>
+        <div class="pt-pdu-table">
+          <table>
+            <thead><tr><th>TT</th><th>Kết quả</th><th>Nguồn</th><th>Đích</th><th>Giao thức</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              ${lab5.pduHistory.length === 0
+                ? '<tr><td colspan="6" style="text-align:center; color:#64748b;">Chưa có hoạt động kiểm tra dịch vụ nào.</td></tr>'
+                : lab5.pduHistory.slice().reverse().map(p => `
+                  <tr>
+                    <td>${p.ok ? '🟢' : '🔴'}</td>
+                    <td style="font-weight:700; color:${p.ok ? '#16a34a' : '#dc2626'};">${p.ok ? 'Successful' : 'Failed'}</td>
+                    <td>${p.src}</td><td>${p.dst}</td><td>${p.type}</td><td>${p.note}</td>
+                  </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== POPUP THIẾT BỊ LAB 05 ====================
+function openLab5DeviceModal(devId) {
+  const dev = lab5.devices[devId];
+  activeDevice = devId;
+  activeDevType = dev.type;
+  document.getElementById('pt-modal-title').innerText = `${devId} (${dev.type}) — Lab 05`;
+  const tabsEl = document.getElementById('pt-modal-tabs');
+
+  if (dev.type === 'Router') {
+    tabsEl.innerHTML = `<div class="pt-dtab active" id="tab-l5-cli">CLI (Cisco IOS)</div>`;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab5DevTab('cli');
+  } else if (dev.type === 'Server') {
+    const svcName = dev.role === 'dhcp' ? 'Services (DHCP)' : (dev.role === 'web' ? 'Services (HTTP / HTTPS)' : 'Services (DNS)');
+    tabsEl.innerHTML = `
+      <div class="pt-dtab active" id="tab-l5-ip" onclick="switchLab5DevTab('ip')">IP Configuration</div>
+      <div class="pt-dtab" id="tab-l5-svc" onclick="switchLab5DevTab('svc')">${svcName}</div>
+    `;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab5DevTab('ip');
+  } else {
+    tabsEl.innerHTML = `
+      <div class="pt-dtab active" id="tab-l5-ip" onclick="switchLab5DevTab('ip')">IP Configuration</div>
+      <div class="pt-dtab" id="tab-l5-cmd" onclick="switchLab5DevTab('cmd')">Command Prompt</div>
+      <div class="pt-dtab" id="tab-l5-web" onclick="switchLab5DevTab('web')">Web Browser</div>
+    `;
+    document.getElementById('pt-modal').classList.add('open');
+    switchLab5DevTab('ip');
+  }
+}
+
+function switchLab5DevTab(tab) {
+  ['ip', 'svc', 'cmd', 'web', 'cli'].forEach(t => {
+    const el = document.getElementById('tab-l5-' + t);
+    if (el) el.classList.toggle('active', t === tab);
+  });
+  const dev = lab5.devices[activeDevice];
+  const body = document.getElementById('pt-modal-body');
+
+  if (tab === 'cli') {
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="l5-cli-scroll">${escapeHtml(dev.cliLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">${escapeHtml(lab5RouterPrompt(dev))}</span>
+          <input id="l5-cli-in" onkeydown="if(event.key==='Enter') execLab5IosCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('l5-cli-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('l5-cli-in').focus();
+  } else if (tab === 'ip') {
+    const isClient = dev.type === 'PC' || dev.type === 'Laptop';
+    const ro = isClient && dev.mode === 'dhcp' ? 'readonly style="background:#f1f5f9;"' : '';
+    body.innerHTML = `
+      <div class="ip-form">
+        <h3 style="margin-bottom:12px;">Cấu hình IP — ${dev.id}</h3>
+        ${isClient ? `
+          <div style="display:flex; gap:16px; margin-bottom:12px; font-size:13px;">
+            <label style="cursor:pointer;"><input type="radio" name="l5m" ${dev.mode === 'dhcp' ? 'checked' : ''} onchange="setLab5ClientMode('dhcp')"> <strong>DHCP</strong></label>
+            <label style="cursor:pointer;"><input type="radio" name="l5m" ${dev.mode === 'static' ? 'checked' : ''} onchange="setLab5ClientMode('static')"> Static</label>
+          </div>
+        ` : ''}
+        <div class="ip-row"><label><strong>IPv4 Address:</strong></label><input id="l5-ip" value="${escapeHtml(dev.ip)}" ${ro}></div>
+        <div class="ip-row"><label><strong>Subnet Mask:</strong></label><input id="l5-mask" value="${escapeHtml(dev.mask)}" ${ro}></div>
+        <div class="ip-row"><label><strong>Default Gateway:</strong></label><input id="l5-gw" value="${escapeHtml(dev.gw)}" ${ro}></div>
+        <div class="ip-row"><label><strong>DNS Server:</strong></label><input id="l5-dns" value="${escapeHtml(dev.dns)}" ${ro}></div>
+        ${(!isClient || dev.mode === 'static')
+          ? `<button class="btn-primary" onclick="saveLab5Ip()">Lưu cấu hình IP</button><div class="status-msg" id="l5-ip-msg"></div>`
+          : `<div class="status-msg" style="color:${dev.ip.startsWith('169.') ? '#dc2626' : '#16a34a'};">${dev.ip.startsWith('169.') ? '⚠️ DHCP failed. APIPA is being used (Kiểm tra lại DHCP-Server).' : '✅ DHCP request successful.'}</div>`}
+      </div>
+    `;
+  } else if (tab === 'svc') {
+    if (dev.role === 'dhcp') {
+      const c = dev.dhcp;
+      body.innerHTML = `
+        <div class="ip-form" style="max-width:480px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:12px;">
+            <strong>DHCP Service:</strong>
+            <div>
+              <label style="margin-right:12px; cursor:pointer;"><input type="radio" name="l5dhcp" ${c.enabled ? 'checked' : ''} onchange="lab5.devices['DHCP-Server'].dhcp.enabled=true; renderView();"> ON</label>
+              <label style="cursor:pointer;"><input type="radio" name="l5dhcp" ${!c.enabled ? 'checked' : ''} onchange="lab5.devices['DHCP-Server'].dhcp.enabled=false; renderView();"> OFF</label>
+            </div>
+          </div>
+          <div class="ip-row"><label><strong>Default Gateway:</strong></label><input id="l5-d-gw" value="${escapeHtml(c.gw)}"></div>
+          <div class="ip-row"><label><strong>DNS Server:</strong></label><input id="l5-d-dns" value="${escapeHtml(c.dns)}"></div>
+          <div class="ip-row"><label><strong>Start IP Address:</strong></label><input id="l5-d-start" value="${escapeHtml(c.startIp)}"></div>
+          <div class="ip-row"><label><strong>Subnet Mask:</strong></label><input id="l5-d-mask" value="${escapeHtml(c.mask)}"></div>
+          <div class="ip-row"><label><strong>Max Users:</strong></label><input id="l5-d-max" value="${escapeHtml(c.maxUsers)}"></div>
+          <button class="btn-primary" onclick="saveLab5Dhcp()">Save Pool</button>
+          <div class="status-msg" id="l5-dhcp-msg"></div>
+        </div>
+      `;
+    } else if (dev.role === 'web') {
+      const w = dev.web;
+      body.innerHTML = `
+        <div class="inst-doc">
+          <div style="display:flex; gap:24px; background:#f8fafc; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:12px;">
+            <div><strong>HTTP:</strong>
+              <label style="margin-left:8px;"><input type="radio" name="l5http" ${w.httpOn ? 'checked' : ''} onchange="lab5.devices['Web-Server'].web.httpOn=true; renderView();"> ON</label>
+              <label style="margin-left:8px;"><input type="radio" name="l5http" ${!w.httpOn ? 'checked' : ''} onchange="lab5.devices['Web-Server'].web.httpOn=false; renderView();"> OFF</label>
+            </div>
+            <div><strong>HTTPS:</strong>
+              <label style="margin-left:8px;"><input type="radio" name="l5https" ${w.httpsOn ? 'checked' : ''} onchange="lab5.devices['Web-Server'].web.httpsOn=true; renderView();"> ON</label>
+              <label style="margin-left:8px;"><input type="radio" name="l5https" ${!w.httpsOn ? 'checked' : ''} onchange="lab5.devices['Web-Server'].web.httpsOn=false; renderView();"> OFF</label>
+            </div>
+          </div>
+          <label style="display:block; font-weight:700; margin-bottom:6px;">Chỉnh sửa tệp <code>index.html</code>:</label>
+          <textarea id="l5-web-html" style="width:100%; height:160px; font-family:var(--mono); font-size:12.5px; padding:10px; border:1px solid #94a3b8; border-radius:5px;">${escapeHtml(w.indexHtml)}</textarea>
+          <button class="btn-primary" style="margin-top:8px;" onclick="saveLab5Web()">Lưu index.html</button>
+          <div class="status-msg" id="l5-web-msg"></div>
+        </div>
+      `;
+    } else if (dev.role === 'dns') {
+      const dn = dev.dnsSvc;
+      body.innerHTML = `
+        <div class="inst-doc">
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:12px;">
+            <strong>DNS Service:</strong>
+            <div>
+              <label style="margin-right:12px;"><input type="radio" name="l5dns" ${dn.enabled ? 'checked' : ''} onchange="lab5.devices['DNS-Server'].dnsSvc.enabled=true; renderView();"> ON</label>
+              <label><input type="radio" name="l5dns" ${!dn.enabled ? 'checked' : ''} onchange="lab5.devices['DNS-Server'].dnsSvc.enabled=false; renderView();"> OFF</label>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input id="l5-dns-name" placeholder="Domain Name" style="flex:1; padding:6px 8px; border:1px solid #94a3b8; border-radius:4px; font-family:var(--mono);">
+            <input id="l5-dns-addr" placeholder="IP Address" style="flex:1; padding:6px 8px; border:1px solid #94a3b8; border-radius:4px; font-family:var(--mono);">
+            <button class="btn-primary" onclick="addLab5DnsRecord()">+ Add A Record</button>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Address</th><th>Xóa</th></tr></thead>
+            <tbody>
+              ${dn.records.length === 0
+                ? '<tr><td colspan="4" style="color:#64748b;">Chưa có bản ghi DNS nào.</td></tr>'
+                : dn.records.map((r, i) => `<tr><td><code>${escapeHtml(r.name)}</code></td><td>A Record</td><td><code>${escapeHtml(r.address)}</code></td><td><button class="pt-tool-btn danger" onclick="delLab5DnsRecord(${i})">Xóa</button></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+  } else if (tab === 'cmd') {
+    body.innerHTML = `
+      <div class="ios-cli-screen">
+        <div class="ios-cli-scroll" id="l5-cmd-scroll">${escapeHtml(dev.cmdLog)}</div>
+        <div class="ios-cli-input-bar">
+          <span style="color:#4ade80; font-weight:700;">C:\\&gt;</span>
+          <input id="l5-cmd-in" onkeydown="if(event.key==='Enter') execLab5ClientCmd(this.value)">
+        </div>
+      </div>
+    `;
+    const sc = document.getElementById('l5-cmd-scroll');
+    sc.scrollTop = sc.scrollHeight;
+    document.getElementById('l5-cmd-in').focus();
+  } else if (tab === 'web') {
+    body.innerHTML = `
+      <div style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+        <div style="background:#f1f5f9; padding:8px; display:flex; gap:6px; border-bottom:1px solid #cbd5e1;">
+          <span style="font-size:12px; font-weight:700; align-self:center;">URL:</span>
+          <input id="l5-url" value="${escapeHtml(dev.browserUrl)}" style="flex:1; padding:5px 8px; border:1px solid #94a3b8; border-radius:4px; font-family:var(--mono); font-size:12.5px;" onkeydown="if(event.key==='Enter') openLab5Url()">
+          <button class="btn-primary" style="padding:5px 14px;" onclick="openLab5Url()">Go</button>
+        </div>
+        <div style="min-height:260px; padding:14px; background:#fff;">${dev.browserHtml}</div>
+      </div>
+    `;
+  }
+}
+
+function setLab5ClientMode(mode) {
+  const dev = lab5.devices[activeDevice];
+  dev.mode = mode;
+  if (mode === 'dhcp') {
+    const ok = requestLab5Dhcp(dev);
+    lab5.pduHistory.push({ ok, src: dev.id, dst: 'DHCP-Server', type: 'DHCP', note: ok ? `Nhận IP ${dev.ip}` : 'APIPA (DHCP lỗi)' });
+  } else {
+    dev.ip = ''; dev.mask = ''; dev.gw = ''; dev.dns = '';
+  }
+  renderView();
+  switchLab5DevTab('ip');
+}
+
+function saveLab5Ip() {
+  const dev = lab5.devices[activeDevice];
+  const ip = document.getElementById('l5-ip').value.trim();
+  const mask = document.getElementById('l5-mask').value.trim();
+  const gw = document.getElementById('l5-gw').value.trim();
+  const dns = document.getElementById('l5-dns').value.trim();
+  const msg = document.getElementById('l5-ip-msg');
+
+  if (!isValidIPv4(ip) || !isValidIPv4(mask) || !isValidIPv4(gw) || !isValidIPv4(dns)) {
+    msg.style.color = '#dc2626';
+    msg.innerText = '❌ Vui lòng nhập đầy đủ IP, Subnet Mask, Default Gateway và DNS Server hợp lệ.';
+    return;
+  }
+  dev.ip = ip; dev.mask = mask; dev.gw = gw; dev.dns = dns;
+  msg.style.color = '#16a34a';
+  msg.innerText = `✅ Đã lưu cấu hình IP cho ${dev.id}.`;
+  renderView();
+}
+
+function saveLab5Dhcp() {
+  const c = lab5.devices['DHCP-Server'].dhcp;
+  c.gw = document.getElementById('l5-d-gw').value.trim();
+  c.dns = document.getElementById('l5-d-dns').value.trim();
+  c.startIp = document.getElementById('l5-d-start').value.trim();
+  c.mask = document.getElementById('l5-d-mask').value.trim();
+  c.maxUsers = document.getElementById('l5-d-max').value.trim();
+  const msg = document.getElementById('l5-dhcp-msg');
+  msg.style.color = '#16a34a';
+  msg.innerText = '✅ Đã lưu cấu hình DHCP Pool.';
+  renderView();
+}
+
+function saveLab5Web() {
+  lab5.devices['Web-Server'].web.indexHtml = document.getElementById('l5-web-html').value;
+  const msg = document.getElementById('l5-web-msg');
+  msg.style.color = '#16a34a';
+  msg.innerText = '✅ Đã lưu nội dung index.html.';
+  renderView();
+}
+
+function addLab5DnsRecord() {
+  const name = document.getElementById('l5-dns-name').value.trim();
+  const addr = document.getElementById('l5-dns-addr').value.trim();
+  if (!name || !isValidIPv4(addr)) { alert('Nhập Domain và địa chỉ IPv4 hợp lệ!'); return; }
+  const dn = lab5.devices['DNS-Server'].dnsSvc;
+  dn.records = dn.records.filter(r => r.name.toLowerCase() !== name.toLowerCase());
+  dn.records.push({ name, address: addr });
+  renderView();
+  switchLab5DevTab('svc');
+}
+
+function delLab5DnsRecord(idx) {
+  lab5.devices['DNS-Server'].dnsSvc.records.splice(idx, 1);
+  renderView();
+  switchLab5DevTab('svc');
+}
+
+function execLab5IosCmd(raw) {
+  const cmd = raw.trim();
+  if (!cmd) return;
+  const r = lab5.devices.Router0;
+  const low = cmd.toLowerCase();
+  const parts = cmd.split(/\s+/);
+  let out = '';
+
+  if (low === 'exit') {
+    if (r.cliMode === 'if') r.cliMode = 'config';
+    else if (r.cliMode === 'config') r.cliMode = 'priv';
+    else if (r.cliMode === 'priv') r.cliMode = 'user';
+  } else if (low === 'end' && r.cliMode !== 'user') {
+    r.cliMode = 'priv';
+  } else if (r.cliMode === 'user') {
+    if (low === 'enable' || low === 'en') r.cliMode = 'priv';
+    else out = '% Invalid input detected at \'^\' marker.';
+  } else if (r.cliMode === 'priv') {
+    if (low === 'configure terminal' || low === 'conf t') {
+      r.cliMode = 'config';
+      out = 'Enter configuration commands, one per line. End with CNTL/Z.';
+    } else if (low === 'sh ip int br' || low === 'show ip interface brief') {
+      const o = r.ifs['Gi0/0'];
+      out = `Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     ${(o.ip || 'unassigned').padEnd(15)} YES manual ${(o.up ? 'up' : 'administratively down').padEnd(21)} ${o.up ? 'up' : 'down'}`;
+    } else out = '% Invalid input detected at \'^\' marker.';
+  } else if (r.cliMode === 'config') {
+    if (low.startsWith('hostname ') && parts[1]) r.hostname = parts[1];
+    else if (low.startsWith('int ') || low.startsWith('interface ')) {
+      const s = parts.slice(1).join('').toLowerCase();
+      if (s === 'g0/0' || s === 'gi0/0' || s === 'gig0/0' || s === 'gigabitethernet0/0') { r.curIf = 'Gi0/0'; r.cliMode = 'if'; }
+      else out = '% Invalid interface type and number.';
+    } else out = '% Invalid input detected at \'^\' marker.';
+  } else if (r.cliMode === 'if') {
+    const o = r.ifs['Gi0/0'];
+    if ((low.startsWith('ip address ') || low.startsWith('ip add ')) && parts.length === 4) {
+      if (isValidIPv4(parts[2]) && isValidIPv4(parts[3])) { o.ip = parts[2]; o.mask = parts[3]; }
+      else out = '% Bad IP address or subnet mask.';
+    } else if (low === 'no shutdown' || low === 'no shut') {
+      o.up = true; out = '%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up';
+    } else if (low === 'shutdown' || low === 'shut') {
+      o.up = false; out = '%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to administratively down';
+    } else out = '% Invalid input detected at \'^\' marker.';
+  }
+
+  r.cliLog += `${cmd}\n${out ? out + '\n' : ''}${lab5RouterPrompt(r)} `;
+  renderView();
+  switchLab5DevTab('cli');
+}
+
+function execLab5ClientCmd(raw) {
+  const cmd = raw.trim();
+  if (!cmd) return;
+  const dev = lab5.devices[activeDevice];
+  const low = cmd.toLowerCase();
+  let out = '';
+
+  if (low === 'cls' || low === 'clear') { dev.cmdLog = 'C:\\> '; switchLab5DevTab('cmd'); return; }
+  else if (low === 'ipconfig' || low === 'ipconfig /all') {
+    out = `IPv4 Address......: ${dev.ip || '(Chưa đặt)'}\nSubnet Mask.......: ${dev.mask || '(Chưa đặt)'}\nDefault Gateway...: ${dev.gw || '(Chưa đặt)'}\nDNS Server........: ${dev.dns || '(Chưa đặt)'}`;
+  } else if (low.startsWith('ping ')) {
+    const ip = cmd.split(/\s+/)[1];
+    const allIps = [
+      lab5.devices.Router0.ifs['Gi0/0'].up ? lab5.devices.Router0.ifs['Gi0/0'].ip : '',
+      lab5.devices['DHCP-Server'].ip, lab5.devices['Web-Server'].ip, lab5.devices['DNS-Server'].ip,
+      lab5.devices['PC-A'].ip, lab5.devices['Laptop-A'].ip, lab5.devices['PC-B'].ip
+    ];
+    if (isValidIPv4(dev.ip) && allIps.includes(ip) && sameSubnet(dev.ip, dev.mask, ip, '255.255.255.0')) {
+      out = `Pinging ${ip} with 32 bytes of data:\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+    } else {
+      out = `Pinging ${ip} with 32 bytes of data:\nRequest timed out.\nRequest timed out.`;
+    }
+  } else out = `'${cmd}' is not recognized as an internal or external command.`;
+
+  dev.cmdLog += `${cmd}\n${out}\n\nC:\\> `;
+  renderView();
+  switchLab5DevTab('cmd');
+}
+
+function openLab5Url() {
+  const dev = lab5.devices[activeDevice];
+  const dns = lab5.devices['DNS-Server'];
+  const web = lab5.devices['Web-Server'];
+  const url = document.getElementById('l5-url').value.trim();
+  dev.browserUrl = url;
+
+  const isHttps = /^https:\/\//i.test(url);
+  const host = url.replace(/^https?:\/\//i, '').split('/')[0];
+
+  if (!isValidIPv4(dev.ip) || dev.ip.startsWith('169.')) {
+    dev.browserHtml = '<div style="color:#dc2626; font-weight:700;">No Network Connection</div><p style="font-size:12.5px;">Client chưa có địa chỉ IP hợp lệ từ DHCP.</p>';
+  } else if (dev.dns !== dns.ip || !dns.dnsSvc.enabled) {
+    dev.browserHtml = '<div style="color:#dc2626; font-weight:700;">Host Name Unresolved</div><p style="font-size:12.5px;">Kiểm tra DNS Server trên Client hoặc dịch vụ DNS trên DNS-Server.</p>';
+  } else {
+    const rec = dns.dnsSvc.records.find(r => r.name.toLowerCase() === host.toLowerCase());
+    if (!rec || rec.address !== web.ip) {
+      dev.browserHtml = `<div style="color:#dc2626; font-weight:700;">Host Name Unresolved</div><p style="font-size:12.5px;">Không tìm thấy bản ghi DNS cho <code>${escapeHtml(host)}</code> trỏ về Web-Server.</p>`;
+    } else if ((isHttps && !web.web.httpsOn) || (!isHttps && !web.web.httpOn)) {
+      dev.browserHtml = `<div style="color:#dc2626; font-weight:700;">Connection Refused</div><p style="font-size:12.5px;">Dịch vụ <strong>${isHttps ? 'HTTPS' : 'HTTP'}</strong> trên Web-Server đang TẮT.</p>`;
+      lab5.pduHistory.push({ ok: false, src: dev.id, dst: 'Web-Server', type: isHttps ? 'HTTPS' : 'HTTP', note: 'Dịch vụ đang tắt' });
+    } else {
+      dev.browserHtml = `<div style="border:2px solid ${isHttps ? '#16a34a' : '#0284c7'}; border-radius:6px; padding:14px; background:#f8fafc;"><div style="font-size:11px; color:${isHttps ? '#16a34a' : '#0284c7'}; font-weight:700; margin-bottom:8px;">${isHttps ? '🔒 Kết nối bảo mật HTTPS (Port 443)' : '🌐 Kết nối HTTP (Port 80)'} — ${escapeHtml(host)}</div>${web.web.indexHtml}</div>`;
+      lab5.pduHistory.push({ ok: true, src: dev.id, dst: 'Web-Server', type: isHttps ? 'HTTPS' : 'HTTP', note: `200 OK — ${url}` });
+      if (host.toLowerCase() === 'www.lab5.local') {
+        if (isHttps) lab5.tasksDone.httpsOk = true;
+        else lab5.tasksDone.httpOk = true;
+      }
+    }
+  }
+  renderView();
+  switchLab5DevTab('web');
+}
+
+function getLab5InstructionsHtml() {
+  return `
+    <div class="inst-doc">
+      <h2>1. Bảng phân bổ địa chỉ IP</h2>
+      <table>
+        <thead><tr><th>Thiết bị</th><th>Cổng</th><th>IP</th><th>Subnet Mask</th><th>Gateway</th><th>DNS</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Router0</strong></td><td>Gi0/0</td><td>192.168.1.1</td><td>255.255.255.0</td><td>N/A</td><td>N/A</td></tr>
+          <tr><td><strong>DHCP-Server</strong></td><td>Fa0</td><td>192.168.1.2</td><td>255.255.255.0</td><td>192.168.1.1</td><td>192.168.1.11</td></tr>
+          <tr><td><strong>Web-Server</strong></td><td>Fa0</td><td>192.168.1.10</td><td>255.255.255.0</td><td>192.168.1.1</td><td>192.168.1.11</td></tr>
+          <tr><td><strong>DNS-Server</strong></td><td>Fa0</td><td>192.168.1.11</td><td>255.255.255.0</td><td>192.168.1.1</td><td>192.168.1.11</td></tr>
+          <tr><td><strong>PC-A, PC-B, Laptop-A</strong></td><td>Fa0</td><td>DHCP</td><td>255.255.255.0</td><td>192.168.1.1</td><td>192.168.1.11</td></tr>
+        </tbody>
+      </table>
+      <h2>2. Yêu cầu thực hành</h2>
+      <p>• <strong>Task 1 &amp; 2:</strong> Cấu hình Gi0/0 trên Router0 và IP tĩnh cho 3 Server.<br>
+         • <strong>Task 3 (DHCP):</strong> Bật DHCP trên DHCP-Server, Start IP <code>192.168.1.100</code>, Max Users <code>50</code>, cấp kèm Gateway &amp; DNS.<br>
+         • <strong>Task 4 (Web):</strong> Bật cả <code>HTTP</code> và <code>HTTPS</code> trên Web-Server, sửa <code>index.html</code> chứa tiêu đề <code>LAB 5 - APPLICATION LAYER SERVICES</code>.<br>
+         • <strong>Task 5 (DNS):</strong> Bật DNS trên DNS-Server, tạo A Record <code>www.lab5.local</code> → <code>192.168.1.10</code>.<br>
+         • <strong>Task 6:</strong> Chuyển 3 Client sang <strong>DHCP</strong> và mở Web Browser truy cập cả <code>http://www.lab5.local</code> và <code>https://www.lab5.local</code>.</p>
+    </div>
+  `;
+}
+
+// ==================== ĐIỀU HƯỚNG CHUYỂN LAB ====================
+function switchLab(num, btn) {
+  currentLab = num;
+  if (btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderView();
+}
+
+function renderView() {
+  const container = document.getElementById('workspace-container');
+  if (currentLab === 1) renderLab1(container);
+  else if (currentLab === 2) renderLab2(container, 2, 'Định tuyến, Phân hoạch IP (VLSM) & Quản trị an toàn (SSH/Telnet/Console)', 'Khu vực thực hành Lab 02 theo đúng Đề cương nghiên cứu.');
+  else if (currentLab === 3) renderLab3(container, 3, 'Triển khai và Quản trị hạ tầng IPv6', 'Khu vực thực hành Lab 03: Global Unicast, Link-Local và định tuyến IPv6.');
+  else if (currentLab === 4) renderLab4(container, 4, 'Phân tích & So sánh Tầng Vận chuyển (TCP vs UDP)', 'Khu vực thực hành Lab 04: Mô phỏng 3-way handshake và đóng gói TCP/UDP.');
+  else if (currentLab === 5) renderLab5(container, 5, 'Xây dựng các dịch vụ Tầng Ứng dụng (DNS, DHCP, HTTP/HTTPS)', 'Khu vực thực hành Lab 05 trên Packet Tracer.');
+  else renderPlaceholderLab(container, 6, 'Triển khai máy ảo Linux — Dịch vụ FTP & Email (Postfix/Dovecot)', 'Khu vực thực hành Lab 06 trên môi trường Linux Desktop.');
+}
+
+renderView();
+</script>
+</body>
+</html>
