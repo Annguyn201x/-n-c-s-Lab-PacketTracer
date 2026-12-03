@@ -15,8 +15,8 @@
     --mono: 'Consolas', 'Cascadia Code', 'Courier New', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: var(--sans); background: var(--bg); color: var(--ink); padding: 14px; }
-  .app { max-width: 1260px; margin: 0 auto; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); padding: 8px; }
+  .app { width: 100%; margin: 0 auto; }
 
   /* Top Navigation */
   .top-nav {
@@ -77,7 +77,14 @@
 
   /* Canvas */
   .pt-logical-canvas {
-    position: relative; background: #ffffff; height: 485px; width: 100%; overflow: hidden;
+    position: relative; background: #ffffff; 
+    height: calc(100vh - 265px); min-height: 485px;
+  width: 100%; 
+    overflow: hidden;
+  }
+  .pt-logical-canvas svg{
+    transform: scale(0.82);
+    transform-origin: center center;
   }
   .pt-lab-banner {
     position: absolute; top: 10px; left: 12px; background: rgba(248,250,252,0.95);
@@ -290,6 +297,90 @@
     flex: 1; background: transparent; border: none; color: #fff; font-family: var(--mono);
     font-size: 12.5px; outline: none; margin-left: 8px;
   }
+
+/* ================= LAB 06: WINDOWS CLIENT & VMWARE LINUX ================= */
+  .l6-wrap {
+  height: calc(100vh - 110px); min-height: 600px;
+  border-radius: 10px; overflow: hidden; border: 1px solid #475569;
+  display: flex; flex-direction: column; box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+  user-select: none; position: relative;
+}
+  .l6-desktop {
+    flex: 1; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #0284c7 100%);
+  }
+  .l6-icons {
+    position: absolute; top: 14px; left: 14px;
+    display: grid; grid-template-columns: repeat(2, 88px); gap: 12px 8px; z-index: 2;
+  }
+  .l6-icon {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 7px 4px; border-radius: 6px; cursor: pointer; color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85); transition: background 0.12s;
+  }
+  .l6-icon:hover { background: rgba(255,255,255,0.18); }
+  .l6-icon .ico {
+    width: 42px; height: 42px; border-radius: 10px; display: flex;
+    align-items: center; justify-content: center; font-size: 20px; margin-bottom: 4px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .l6-icon span { font-size: 11px; font-weight: 600; line-height: 1.25; }
+  .l6-pill {
+    position: absolute; top: 12px; right: 14px; background: rgba(15,23,42,0.86);
+    color: #f8fafc; border: 1px solid rgba(148,163,184,0.4); border-radius: 9px;
+    padding: 8px 12px; font-size: 11.5px; z-index: 5; display: flex; align-items: center; gap: 10px;
+  }
+  .l6-pill button {
+    background: #f59e0b; color: #0f172a; border: none; padding: 5px 10px;
+    border-radius: 5px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .l6-pill .l6-reset { background: #334155; color: #f1f5f9; font-weight: 600; }
+  .l6-win {
+    position: absolute; background: #fff; border: 1px solid #475569; border-radius: 8px;
+    box-shadow: 0 16px 38px rgba(0,0,0,0.45); display: none; flex-direction: column; overflow: hidden;
+  }
+  .l6-win.open { display: flex; }
+  .l6-whead {
+    background: #1e293b; color: #f8fafc; padding: 6px 10px; font-size: 12px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; cursor: move;
+  }
+  .l6-wbtns { display: flex; gap: 5px; }
+  .l6-wbtn {
+    width: 20px; height: 20px; border: none; border-radius: 4px; font-size: 11px;
+    font-weight: 800; cursor: pointer; color: #fff;
+  }
+  .l6-wbody { flex: 1; display: flex; flex-direction: column; overflow: hidden; user-select: text; }
+  .l6-taskbar {
+    height: 40px; background: rgba(15,23,42,0.95); border-top: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: #f8fafc; z-index: 30;
+  }
+  .l6-tb-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .l6-tb-btn {
+    background: rgba(255,255,255,0.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12);
+    padding: 4px 9px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .l6-tb-btn.running { border-bottom: 2px solid #38bdf8; background: rgba(56,189,248,0.18); }
+  .l6-btn {
+    background: #0284c7; color: #fff; border: none; padding: 5px 11px;
+    border-radius: 4px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .l6-btn.green { background: #16a34a; }
+  .l6-btn.red { background: #dc2626; }
+  .l6-btn.gray { background: #e2e8f0; color: #0f172a; }
+  .l6-term {
+    flex: 1; background: #0c0c0c; color: #e5e7eb; font-family: var(--mono);
+    font-size: 12px; padding: 10px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .l6-term.ubuntu { background: #2c001e; color: #f8fafc; }
+  .l6-term-out { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.45; }
+  .l6-term-in { display: flex; align-items: center; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 5px; margin-top: 5px; }
+  .l6-term-in input { flex: 1; background: transparent; border: none; color: #fff; font-family: var(--mono); font-size: 12px; margin-left: 6px; outline: none; }
+  .l6-grid2 { flex: 1; display: grid; grid-template-columns: 195px 1fr; overflow: hidden; }
+  .l6-side { background: #f1f5f9; border-right: 1px solid #cbd5e1; padding: 9px; font-size: 11.5px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .l6-nav { padding: 5px 8px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+  .l6-nav:hover, .l6-nav.active { background: #e0f2fe; color: #0369a1; }
+  .l6-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 5px; background: #fff; font-size: 12px; }
+
 </style>
 </head>
 <body>
@@ -1104,7 +1195,8 @@ function getLabRegistry(labNum) {
     2: { title: 'Lab 02: Phân hoạch IP (VLSM), Định tuyến tĩnh & Bảo mật', getInst: getLab2InstructionsHtml, evaluate: evaluateLab2 },
     3: { title: 'Lab 03: Triển khai & Quản trị Hạ tầng IPv6 Nâng cao', getInst: getLab3InstructionsHtml, evaluate: evaluateLab3 },
     4: { title: 'Lab 04: Phân Tích TCP & UDP - Thử Thách Cấu Hình Mạng', getInst: getLab4InstructionsHtml, evaluate: evaluateLab4 },
-    5: { title: 'Lab 05: Cấu hình Dịch vụ Tầng Ứng dụng (DHCP, HTTP/HTTPS, DNS)', getInst: getLab5InstructionsHtml, evaluate: evaluateLab5 }
+    5: { title: 'Lab 05: Cấu hình Dịch vụ Tầng Ứng dụng (DHCP, HTTP/HTTPS, DNS)', getInst: getLab5InstructionsHtml, evaluate: evaluateLab5 },
+    6: { title: 'Lab 06: Triển khai Dịch vụ FTP & Email trên Máy chủ Linux', getInst: getLab6InstructionsHtml, evaluate: evaluateLab6 }
   };
   return registry[labNum] || {
     title: `Lab 0${labNum}`,
@@ -3369,6 +3461,628 @@ function getLab5InstructionsHtml() {
   `;
 }
 
+// ==================== TRẠNG THÁI LÕI LAB 06 (WINDOWS CLIENT & VMWARE LINUX) ====================
+function createInitialLab6State() {
+  return {
+    openApps: [],
+    topZ: 10,
+    client: {
+      ip: '', mask: '255.255.255.0',
+      files: [
+        { name: 'bai_nop_client.txt', size: '1.2 KB', content: 'Bai thuc hanh FTP Lab 06 cua sinh vien.' },
+        { name: 'bao_cao_mang.txt', size: '2.4 KB', content: 'Bao cao ket qua kiem thu FTP & Email.' }
+      ],
+      hostsText: '# Windows hosts file (C:\\Windows\\System32\\drivers\\etc\\hosts)\n127.0.0.1 localhost\n',
+      explorerTab: 'lab6',
+      cmdLog: 'Microsoft Windows [Version 10.0.19045]\n\nC:\\Users\\Client\\Lab6> ',
+      ftpSession: null,
+      chromeUrl: 'https://www.google.com', chromeQuery: ''
+    },
+    vm: {
+      poweredOn: false, adapter: 'Host-Only', ip: '', mask: '255.255.255.0',
+      currentUser: 'root', cwd: '/root', termLog: '', nano: null,
+      pkgs: { vsftpd: false, postfix: false, dovecot: false, mailutils: false },
+      services: { vsftpd: false, postfix: false, dovecot: false },
+      vsftpdConf: '# /etc/vsftpd.conf\nlisten=YES\nanonymous_enable=NO\nlocal_enable=YES\n#write_enable=YES\n#chroot_local_user=YES\n',
+      netplanConf: 'network:\n  version: 2\n  ethernets:\n    ens33:\n      dhcp4: no\n      addresses:\n        - 192.168.56.101/24\n',
+      users: {}, mailboxes: {}, ufw: { enabled: false, ports: [] }, pendingMailCli: null
+    },
+    filezilla: { host: '', user: '', pass: '', port: '21', connected: false, usedDomain: false, cwd: '', log: 'Status: Ready to connect.\n' },
+    thunderbird: { accounts: [], activeUser: '', view: 'inbox', msg: '' },
+    tasks: {
+      pingOk: false, cliFtpGet: false, cliFtpPut: false, fzUp: false, fzDown: false, fzDomainOk: false,
+      cliMailSent: false, cliMailRead: false, tbMailSent: false, tbDomainOk: false, tbCcUser3Ok: false,
+      postUfwFtpOk: false, postUfwMailOk: false
+    }
+  };
+}
+
+let lab6 = createInitialLab6State();
+let l6DragEl = null, l6DragX = 0, l6DragY = 0;
+
+document.addEventListener('mousemove', e => {
+  if (!l6DragEl) return;
+  const desk = document.getElementById('l6-desktop');
+  if (!desk) return;
+  const dr = desk.getBoundingClientRect();
+  l6DragEl.style.left = Math.max(0, e.clientX - dr.left - l6DragX) + 'px';
+  l6DragEl.style.top = Math.max(0, e.clientY - dr.top - l6DragY) + 'px';
+});
+document.addEventListener('mouseup', () => { l6DragEl = null; });
+
+function l6StartDrag(e, winId) {
+  if (e.target.tagName === 'BUTTON') return;
+  l6DragEl = document.getElementById(winId);
+  l6DragEl.style.zIndex = ++lab6.topZ;
+  const r = l6DragEl.getBoundingClientRect();
+  l6DragX = e.clientX - r.left;
+  l6DragY = e.clientY - r.top;
+}
+
+function resetLab6() {
+  lab6 = createInitialLab6State();
+  renderView();
+}
+
+function l6IsNetOk() {
+  if (!lab6.vm.poweredOn || lab6.vm.adapter !== 'Host-Only') return false;
+  if (!isValidIPv4(lab6.client.ip) || !isValidIPv4(lab6.vm.ip) || lab6.client.ip === lab6.vm.ip) return false;
+  return sameSubnet(lab6.client.ip, lab6.client.mask, lab6.vm.ip, lab6.vm.mask);
+}
+
+function l6ParseHosts() {
+  const map = {};
+  lab6.client.hostsText.split(/\r?\n/).forEach(line => {
+    const clean = line.replace(/#.*/, '').trim();
+    if (!clean) return;
+    const p = clean.split(/\s+/);
+    if (p.length >= 2 && isValidIPv4(p[0])) {
+      for (let i = 1; i < p.length; i++) map[p[i].toLowerCase()] = p[0];
+    }
+  });
+  return map;
+}
+
+function l6ResolveHost(input) {
+  const h = (input || '').trim().toLowerCase();
+  if (isValidIPv4(h)) return { ip: h, usedDomain: false };
+  const map = l6ParseHosts();
+  if (map[h]) return { ip: map[h], usedDomain: true, domain: h };
+  return { ip: null, usedDomain: false };
+}
+
+function l6UfwAllows(port) {
+  return !lab6.vm.ufw.enabled || lab6.vm.ufw.ports.includes(String(port));
+}
+
+function l6VsftpdHas(key) {
+  return new RegExp('^\\s*' + key + '\\s*=\\s*YES\\s*$', 'im').test(lab6.vm.vsftpdConf);
+}
+
+function evaluateLab6() {
+  const v = lab6.vm, t = lab6.tasks, hosts = l6ParseHosts();
+  const ftpDom = Object.entries(hosts).some(([d, ip]) => d.startsWith('ftp.') && ip === v.ip && isValidIPv4(v.ip));
+  const mailDom = Object.entries(hosts).some(([d, ip]) => d.startsWith('mail.') && ip === v.ip && isValidIPv4(v.ip));
+  const sv01Ok = v.users.sv01 && v.users.sv01.files.length > 0;
+  const ufwOk = v.ufw.enabled && ['21', '25', '110', '143'].every(p => v.ufw.ports.includes(p));
+
+  const items = [
+    { name: '[Cơ bản - 10đ] Kết nối mạng Server–Client (Host-Only, IP tĩnh cùng lớp & Ping thông)', pass: l6IsNetOk() && t.pingOk, pts: 10 },
+    { name: '[Cơ bản - 10đ] Server FTP: Cài vsftpd, bật write_enable=YES, tạo sv01 kèm file mẫu & chạy dịch vụ', pass: v.pkgs.vsftpd && l6VsftpdHas('write_enable') && v.services.vsftpd && sv01Ok, pts: 10 },
+    { name: '[Cơ bản - 10đ] Client FTP (CLI): CMD ftp đăng nhập sv01, get & put thành công', pass: t.cliFtpGet && t.cliFtpPut, pts: 10 },
+    { name: '[Cơ bản - 10đ] Client FTP (GUI): FileZilla đăng nhập sv01, tải lên & xuống thành công', pass: t.fzUp && t.fzDown, pts: 10 },
+    { name: '[Cơ bản - 10đ] Server Email: Cài Postfix & Dovecot, chạy dịch vụ, tạo user1 & user2', pass: v.pkgs.postfix && v.pkgs.dovecot && v.services.postfix && v.services.dovecot && !!v.users.user1 && !!v.users.user2, pts: 10 },
+    { name: '[Cơ bản - 10đ] Email CLI: Gửi thư từ user1 sang user2 và đọc thư trên Terminal Ubuntu', pass: t.cliMailSent && t.cliMailRead, pts: 10 },
+    { name: '[Cơ bản - 10đ] Email GUI: Cấu hình user1 & user2 trên Thunderbird và gửi/nhận thư', pass: lab6.thunderbird.accounts.some(a => a.user === 'user1') && lab6.thunderbird.accounts.some(a => a.user === 'user2') && t.tbMailSent, pts: 10 },
+    { name: '[Nâng cao - 8đ] Tên miền nội bộ: Sửa etc\\hosts (ftp.* & mail.*) và kết nối bằng tên miền', pass: ftpDom && mailDom && t.fzDomainOk && t.tbDomainOk, pts: 8 },
+    { name: '[Nâng cao - 7đ] Khóa thư mục FTP: Bật chroot_local_user=YES trong /etc/vsftpd.conf', pass: l6VsftpdHas('chroot_local_user') && v.services.vsftpd, pts: 7 },
+    { name: '[Nâng cao - 7đ] Mail nhóm / CC: Tạo user3, thêm Thunderbird & gửi user1 → user2 (CC user3)', pass: !!v.users.user3 && lab6.thunderbird.accounts.some(a => a.user === 'user3') && t.tbCcUser3Ok, pts: 7 },
+    { name: '[Nâng cao - 8đ] Tường lửa UFW: Mở cổng 21, 25, 110, 143, bật UFW & kiểm thử lại FTP + Email', pass: ufwOk && t.postUfwFtpOk && t.postUfwMailOk, pts: 8 }
+  ];
+  const earned = items.filter(i => i.pass).reduce((s, i) => s + i.pts, 0);
+  const passed = items.filter(i => i.pass).length;
+  return { items, passed, total: items.length, percent: earned };
+}
+
+function l6UpdatePill() {
+  const sc = evaluateLab6();
+  const p = document.getElementById('l6-pill-prog');
+  if (p) p.innerText = `Tiến độ: ${sc.percent}% (${sc.passed}/${sc.total} hạng mục)`;
+  const ipb = document.getElementById('l6-tb-ip');
+  if (ipb) ipb.innerText = `🔌 IP Client: ${lab6.client.ip || 'Chưa đặt'}`;
+}
+
+function renderLab6(container) {
+  const sc = evaluateLab6();
+  container.innerHTML = `
+    <div class="l6-wrap">
+      <div class="l6-desktop" id="l6-desktop">
+        <div class="l6-icons">
+          <div class="l6-icon" onclick="l6OpenApp('vmware')"><div class="ico" style="background:#f59e0b;">🖥️</div><span>VMware<br>Workstation</span></div>
+          <div class="l6-icon" onclick="l6OpenApp('explorer')"><div class="ico" style="background:#eab308;">📁</div><span>File<br>Explorer</span></div>
+          <div class="l6-icon" onclick="l6OpenApp('chrome')"><div class="ico" style="background:#2563eb;">🌐</div><span>Google<br>Chrome</span></div>
+          <div class="l6-icon" onclick="l6OpenApp('cmd')"><div class="ico" style="background:#0f172a; border:1px solid #64748b; font-family:monospace; font-size:14px; color:#4ade80;">C:\\&gt;</div><span>Command<br>Prompt</span></div>
+          <div class="l6-icon" onclick="l6OpenApp('filezilla')"><div class="ico" style="background:#dc2626; font-weight:900; font-size:15px;">FZ</div><span>FileZilla<br>Client</span></div>
+          <div class="l6-icon" onclick="l6OpenApp('thunderbird')"><div class="ico" style="background:#0284c7;">✉️</div><span>Thunderbird<br>Mail</span></div>
+          <div class="l6-icon" onclick="l6OpenApp('netcfg')"><div class="ico" style="background:#0d9488;">🔌</div><span>Network<br>IPv4 Settings</span></div>
+        </div>
+
+        <div class="l6-pill">
+          <div><strong style="color:#38bdf8;">LAB 06: LINUX FTP &amp; EMAIL</strong><div id="l6-pill-prog">Tiến độ: ${sc.percent}% (${sc.passed}/${sc.total} hạng mục)</div></div>
+          <button onclick="openWizardModal('inst')">📄 Đề bài</button>
+          <button onclick="openWizardModal('score')">✅ Chấm điểm</button>
+          <button class="l6-reset" onclick="resetLab6()">🔄 Làm lại</button>
+        </div>
+
+        <div class="l6-win" id="l6-win-vmware" style="top:24px; left:200px; width:790px; height:495px;">
+          <div class="l6-whead" onmousedown="l6StartDrag(event,'l6-win-vmware')"><span>🖥️ VMware Workstation — Ubuntu Server 24.04</span><div class="l6-wbtns"><button class="l6-wbtn" style="background:#475569;" onclick="l6CloseApp('vmware')">—</button><button class="l6-wbtn" style="background:#ef4444;" onclick="l6CloseApp('vmware')">✕</button></div></div>
+          <div class="l6-wbody" id="l6-body-vmware"></div>
+        </div>
+        <div class="l6-win" id="l6-win-explorer" style="top:42px; left:225px; width:660px; height:420px;">
+          <div class="l6-whead" onmousedown="l6StartDrag(event,'l6-win-explorer')"><span>📁 File Explorer — Windows Client</span><div class="l6-wbtns"><button class="l6-wbtn" style="background:#ef4444;" onclick="l6CloseApp('explorer')">✕</button></div></div>
+          <div class="l6-wbody" id="l6-body-explorer"></div>
+        </div>
+        <div class="l6-win" id="l6-win-chrome" style="top:52px; left:250px; width:650px; height:410px;">
+          <div class="l6-whead" onmousedown="l6StartDrag(event,'l6-win-chrome')"><span>🌐 Google Chrome</span><div class="l6-wbtns"><button class="l6-wbtn" style="background:#ef4444;" onclick="l6CloseApp('chrome')">✕</button></div></div>
+          <div class="l6-wbody" id="l6-body-chrome"></div>
+        </div>
+        <div class="l6-win" id="l6-win-cmd" style="top:60px; left:220px; width:680px; height:420px;">
+          <div class="l6-whead" onmousedown="l6StartDrag(event,'l6-win-cmd')"><span>⬛ Command Prompt — Windows Client</span><div class="l6-wbtns"><button class="l6-wbtn" style="background:#ef4444;" onclick="l6CloseApp('cmd')">✕</button></div></div>
+          <div class="l6-wbody" id="l6-body-cmd"></div>
+        </div>
+        <div class="l6-win" id="l6-win-filezilla" style="top:34px; left:210px; width:760px; height:470px;">
+          <div class="l6-whead" onmousedown="l6StartDrag(event,'l6-win-filezilla')"><span>🟥 FileZilla Client — FTP GUI</span><div class="l6-wbtns"><button class="l6-wbtn" style="background:#ef4444;" onclick="l6CloseApp('filezilla')">✕</button></div></div>
+          <div class="l6-wbody" id="l6-body-filezilla"></div>
+        </div>
+        <div class="l6-win" id="l6-win-thunderbird" style="top:38px; left:230px; width:760px; height:470px;">
+          <div class="l6-whead" onmousedown="l6StartDrag(event,'l6-win-thunderbird')"><span>✉️ Mozilla Thunderbird — Email Client</span><div class="l6-wbtns"><button class="l6-wbtn" style="background:#ef4444;" onclick="l6CloseApp('thunderbird')">✕</button></div></div>
+          <div class="l6-wbody" id="l6-body-thunderbird"></div>
+        </div>
+        <div class="l6-win" id="l6-win-netcfg" style="top:85px; left:320px; width:460px; height:300px;">
+          <div class="l6-whead" onmousedown="l6StartDrag(event,'l6-win-netcfg')"><span>🔌 Ethernet (Host-Only) — IPv4 Properties</span><div class="l6-wbtns"><button class="l6-wbtn" style="background:#ef4444;" onclick="l6CloseApp('netcfg')">✕</button></div></div>
+          <div class="l6-wbody" id="l6-body-netcfg"></div>
+        </div>
+      </div>
+
+      <div class="l6-taskbar">
+        <div class="l6-tb-left">
+          <button class="l6-btn" onclick="openWizardModal('inst')">⊞ Đề bài</button>
+          <button class="l6-tb-btn" id="l6-tb-vmware" onclick="l6OpenApp('vmware')">🖥️ VMware</button>
+          <button class="l6-tb-btn" id="l6-tb-explorer" onclick="l6OpenApp('explorer')">📁 Explorer</button>
+          <button class="l6-tb-btn" id="l6-tb-chrome" onclick="l6OpenApp('chrome')">🌐 Chrome</button>
+          <button class="l6-tb-btn" id="l6-tb-cmd" onclick="l6OpenApp('cmd')">⬛ CMD</button>
+          <button class="l6-tb-btn" id="l6-tb-filezilla" onclick="l6OpenApp('filezilla')">🟥 FileZilla</button>
+          <button class="l6-tb-btn" id="l6-tb-thunderbird" onclick="l6OpenApp('thunderbird')">✉️ Thunderbird</button>
+        </div>
+        <div style="font-size:11.5px; cursor:pointer;" id="l6-tb-ip" onclick="l6OpenApp('netcfg')">🔌 IP Client: ${lab6.client.ip || 'Chưa đặt'}</div>
+      </div>
+    </div>
+  `;
+  lab6.openApps.forEach(a => l6OpenApp(a));
+}
+
+function l6OpenApp(name) {
+  if (!lab6.openApps.includes(name)) lab6.openApps.push(name);
+  const w = document.getElementById('l6-win-' + name);
+  if (w) { w.classList.add('open'); w.style.zIndex = ++lab6.topZ; }
+  const tb = document.getElementById('l6-tb-' + name);
+  if (tb) tb.classList.add('running');
+  l6RenderApp(name);
+}
+
+function l6CloseApp(name) {
+  lab6.openApps = lab6.openApps.filter(x => x !== name);
+  const w = document.getElementById('l6-win-' + name);
+  if (w) w.classList.remove('open');
+  const tb = document.getElementById('l6-tb-' + name);
+  if (tb) tb.classList.remove('running');
+}
+
+function l6RenderApp(name) {
+  if (name === 'vmware') l6RenderVmware();
+  else if (name === 'explorer') l6RenderExplorer();
+  else if (name === 'chrome') l6RenderChrome();
+  else if (name === 'cmd') l6RenderCmd();
+  else if (name === 'filezilla') l6RenderFileZilla();
+  else if (name === 'thunderbird') l6RenderThunderbird();
+  else if (name === 'netcfg') l6RenderNetCfg();
+  l6UpdatePill();
+}
+
+function l6RenderVmware() {
+  const body = document.getElementById('l6-body-vmware');
+  if (!body) return;
+  const v = lab6.vm;
+  let right = '';
+  if (!v.poweredOn) {
+    right = `<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#e2e8f0; padding:20px; text-align:center;">
+      <div style="font-size:44px; margin-bottom:8px;">🐧</div>
+      <h3 style="margin-bottom:6px;">Ubuntu Server 24.04 LTS (Powered Off)</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">Chọn Adapter <strong>Host-Only</strong> rồi bấm khởi động máy ảo.</p>
+      <button class="l6-btn green" style="padding:8px 18px;" onclick="l6PowerOnVm()">▶ Power on this virtual machine</button>
+    </div>`;
+  } else if (v.nano) {
+    right = `<div style="flex:1; display:flex; flex-direction:column; background:#111827; color:#fff; font-family:var(--mono);">
+      <div style="background:#e2e8f0; color:#0f172a; padding:4px 10px; font-size:11.5px; font-weight:700;">GNU nano — ${escapeHtml(v.nano.path)}</div>
+      <textarea id="l6-nano-txt" style="flex:1; background:#0f172a; color:#a7f3d0; border:none; padding:10px; font-family:var(--mono); font-size:12px; resize:none;">${escapeHtml(v.nano.content)}</textarea>
+      <div style="background:#1e293b; padding:6px 10px; display:flex; justify-content:flex-end; gap:8px;">
+        <button class="l6-btn green" onclick="l6SaveNano()">💾 Lưu (Ctrl+O)</button>
+        <button class="l6-btn gray" onclick="lab6.vm.nano=null; l6RenderVmware();">Thoát</button>
+      </div>
+    </div>`;
+  } else {
+    const pr = v.pendingMailCli ? 'Nội dung thư (Enter để gửi):' : `${v.currentUser}@ubuntu-server:${v.cwd === '/root' ? '~' : v.cwd}${v.currentUser === 'root' ? '#' : '$'}`;
+    right = `<div class="l6-term ubuntu">
+      <div class="l6-term-out" id="l6-vm-out">${escapeHtml(v.termLog)}</div>
+      <div class="l6-term-in"><span style="color:#4ade80; font-weight:700;">${escapeHtml(pr)}</span><input id="l6-vm-in" onkeydown="if(event.key==='Enter') l6ExecVmCmd(this.value)"></div>
+    </div>`;
+  }
+
+  body.innerHTML = `<div class="l6-grid2">
+    <div class="l6-side">
+      <strong>🐧 Ubuntu Server 24.04</strong>
+      <div style="color:${v.poweredOn ? '#16a34a' : '#64748b'}; font-weight:700;">● ${v.poweredOn ? 'Running' : 'Powered Off'}</div>
+      <label style="font-weight:700;">Network Adapter:</label>
+      <select style="padding:4px; font-size:11.5px;" onchange="lab6.vm.adapter=this.value; l6RenderVmware(); l6UpdatePill();">
+        <option value="Host-Only" ${v.adapter === 'Host-Only' ? 'selected' : ''}>Host-Only</option>
+        <option value="NAT" ${v.adapter === 'NAT' ? 'selected' : ''}>NAT</option>
+      </select>
+      <div style="line-height:1.5; color:#334155;">
+        IP: <code>${v.ip || 'Chưa đặt'}</code><br>
+        vsftpd: <strong>${v.services.vsftpd ? 'ON 🟢' : 'OFF'}</strong><br>
+        postfix: <strong>${v.services.postfix ? 'ON 🟢' : 'OFF'}</strong><br>
+        dovecot: <strong>${v.services.dovecot ? 'ON 🟢' : 'OFF'}</strong><br>
+        UFW: <strong>${v.ufw.enabled ? 'ON 🛡️' : 'OFF'}</strong>
+      </div>
+      ${v.poweredOn ? `<button class="l6-btn red" style="margin-top:auto;" onclick="lab6.vm.poweredOn=false; lab6.vm.nano=null; l6RenderVmware(); l6UpdatePill();">⏹ Power Off</button>` : ''}
+    </div>
+    <div style="display:flex; flex-direction:column; background:#111827; overflow:hidden;">${right}</div>
+  </div>`;
+  const o = document.getElementById('l6-vm-out'); if (o) o.scrollTop = o.scrollHeight;
+  const i = document.getElementById('l6-vm-in'); if (i) i.focus();
+}
+
+function l6PowerOnVm() {
+  lab6.vm.poweredOn = true;
+  if (!lab6.vm.termLog) lab6.vm.termLog = 'Ubuntu 24.04.1 LTS ubuntu-server tty1\nLogged in as root.\n\nroot@ubuntu-server:~# ';
+  l6RenderVmware(); l6UpdatePill();
+}
+
+function l6SaveNano() {
+  const val = document.getElementById('l6-nano-txt').value;
+  const p = lab6.vm.nano.path;
+  if (p === '/etc/vsftpd.conf') lab6.vm.vsftpdConf = val;
+  else if (p.includes('netplan')) lab6.vm.netplanConf = val;
+  else if (p.startsWith('/home/')) {
+    const m = p.match(/^\/home\/([^/]+)\/(.+)$/);
+    if (m && lab6.vm.users[m[1]]) {
+      const u = lab6.vm.users[m[1]];
+      u.files = u.files.filter(f => f.name !== m[2]);
+      u.files.push({ name: m[2], size: Math.max(1, val.length) + ' B', content: val });
+    }
+  }
+  lab6.vm.nano = null;
+  lab6.vm.termLog += `[Đã lưu ${p}]\n${lab6.vm.currentUser}@ubuntu-server:~${lab6.vm.currentUser === 'root' ? '#' : '$'} `;
+  l6RenderVmware(); l6UpdatePill();
+}
+
+function l6ExecVmCmd(raw) {
+  const v = lab6.vm, cmd = raw.trim();
+  if (v.pendingMailCli) {
+    const pm = v.pendingMailCli; v.pendingMailCli = null;
+    const toU = pm.to.split('@')[0];
+    v.mailboxes[toU] = v.mailboxes[toU] || [];
+    v.mailboxes[toU].push({ from: v.currentUser, to: toU, cc: '', subject: pm.subject || '(No Subject)', body: cmd || '(Trống)', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
+    if (v.currentUser === 'user1' && toU === 'user2' && v.services.postfix) lab6.tasks.cliMailSent = true;
+    v.termLog += `${cmd}\n[Đã gửi mail tới ${toU}]\n${v.currentUser}@ubuntu-server:~${v.currentUser === 'root' ? '#' : '$'} `;
+    l6RenderVmware(); l6UpdatePill(); return;
+  }
+  if (!cmd) return;
+  const clean = cmd.replace(/^sudo\s+/i, ''), parts = clean.split(/\s+/), bin = parts[0].toLowerCase();
+  let out = '';
+
+  if (bin === 'clear') { v.termLog = `${v.currentUser}@ubuntu-server:~${v.currentUser === 'root' ? '#' : '$'} `; l6RenderVmware(); return; }
+  else if (clean === 'ip a' || clean === 'ip addr' || clean === 'ifconfig') out = `ens33: inet ${v.ip ? v.ip + '/24' : '(chưa đặt IP)'}`;
+  else if (/^ip\s+addr\s+add\s+/i.test(clean)) {
+    const m = clean.match(/(\d+\.\d+\.\d+\.\d+)/);
+    if (m && isValidIPv4(m[1])) { v.ip = m[1]; v.mask = '255.255.255.0'; out = `Đã gán IP ${v.ip}/24 cho ens33.`; }
+    else out = 'Invalid IP address.';
+  } else if (clean === 'netplan apply') {
+    const m = v.netplanConf.match(/(\d+\.\d+\.\d+\.\d+)\/24/);
+    if (m && isValidIPv4(m[1])) { v.ip = m[1]; v.mask = '255.255.255.0'; out = `Netplan applied. ens33 = ${v.ip}/24`; }
+    else out = 'Netplan error.';
+  } else if (bin === 'ping' && parts[1]) {
+    if (l6IsNetOk() && parts[1] === lab6.client.ip) { out = `64 bytes from ${parts[1]}: icmp_seq=1 ttl=128 time=0.4ms\n0% packet loss`; lab6.tasks.pingOk = true; }
+    else out = `PING ${parts[1]}: Destination Host Unreachable.`;
+  } else if (bin === 'apt' || bin === 'apt-get') {
+    if (parts[1] === 'update') out = 'Reading package lists... Done';
+    else if (parts[1] === 'install') {
+      const req = parts.slice(2).filter(x => !x.startsWith('-')), ins = [];
+      req.forEach(p => {
+        const pl = p.toLowerCase();
+        if (pl === 'vsftpd') { v.pkgs.vsftpd = true; v.services.vsftpd = true; ins.push('vsftpd'); }
+        else if (pl === 'postfix') { v.pkgs.postfix = true; v.services.postfix = true; ins.push('postfix'); }
+        else if (pl.startsWith('dovecot')) { v.pkgs.dovecot = true; v.services.dovecot = true; ins.push('dovecot'); }
+        else if (pl === 'mailutils') { v.pkgs.mailutils = true; ins.push('mailutils'); }
+      });
+      out = ins.length ? `Installed: ${ins.join(', ')}. Done.` : `Unable to locate package.`;
+    }
+  } else if (bin === 'adduser' || bin === 'useradd') {
+    const u = parts.filter(x => !x.startsWith('-'))[1];
+    if (u) { v.users[u] = v.users[u] || { pass: '123456', files: [] }; v.mailboxes[u] = v.mailboxes[u] || []; out = `Adding user '${u}'... Done.`; }
+  } else if (bin === 'touch' && parts[1]) {
+    const p = parts[1].startsWith('/') ? parts[1] : (v.cwd + '/' + parts[1]);
+    const m = p.match(/^\/home\/([^/]+)\/(.+)$/);
+    if (m && v.users[m[1]]) { if (!v.users[m[1]].files.some(f => f.name === m[2])) v.users[m[1]].files.push({ name: m[2], size: '128 B', content: 'File mau' }); }
+    else out = `touch: cannot touch '${parts[1]}'`;
+  } else if (clean.startsWith('echo ') && clean.includes('>')) {
+    const m = clean.match(/^echo\s+["']?([^"'>]+)["']?\s*>\s*(\S+)$/i);
+    if (m) {
+      const hm = m[2].match(/^\/home\/([^/]+)\/(.+)$/);
+      if (hm && v.users[hm[1]]) { v.users[hm[1]].files = v.users[hm[1]].files.filter(f => f.name !== hm[2]); v.users[hm[1]].files.push({ name: hm[2], size: m[1].length + ' B', content: m[1] }); }
+      else out = `No such directory.`;
+    }
+  } else if (bin === 'nano' || bin === 'vi') {
+    const p = parts[1];
+    if (p === '/etc/vsftpd.conf') { v.nano = { path: p, content: v.vsftpdConf }; v.termLog += `${cmd}\n`; l6RenderVmware(); return; }
+    if (p && p.includes('netplan')) { v.nano = { path: p, content: v.netplanConf }; v.termLog += `${cmd}\n`; l6RenderVmware(); return; }
+    if (p && p.startsWith('/home/')) { v.nano = { path: p, content: '' }; v.termLog += `${cmd}\n`; l6RenderVmware(); return; }
+    out = `${bin}: không hỗ trợ đường dẫn '${p}'.`;
+  } else if (bin === 'systemctl' || bin === 'service') {
+    const act = bin === 'systemctl' ? parts[1] : parts[2], svc = (bin === 'systemctl' ? parts[2] : parts[1] || '').toLowerCase();
+    if (['vsftpd', 'postfix', 'dovecot'].includes(svc) && v.pkgs[svc]) {
+      if (act === 'restart' || act === 'start') { v.services[svc] = true; out = `[OK] ${svc} active (running).`; }
+      else if (act === 'stop') { v.services[svc] = false; out = `[OK] ${svc} stopped.`; }
+      else out = `${svc}: ${v.services[svc] ? 'active' : 'inactive'}`;
+    } else out = `Unit ${svc} not found.`;
+  } else if (bin === 'su') {
+    const t = parts[parts.length - 1];
+    if (t === 'root' || t === '-') { v.currentUser = 'root'; v.cwd = '/root'; }
+    else if (v.users[t]) { v.currentUser = t; v.cwd = '/home/' + t; }
+    else out = `su: user ${t} does not exist`;
+  } else if (bin === 'exit' && v.currentUser !== 'root') { v.currentUser = 'root'; v.cwd = '/root'; }
+  else if (bin === 'mail') {
+    if (parts.length === 1) {
+      const box = v.mailboxes[v.currentUser] || [];
+      out = box.length ? box.map((m, i) => `[${i + 1}] From: ${m.from} | Sub: ${m.subject}\n    ${m.body}`).join('\n') : `No mail for ${v.currentUser}`;
+      if (v.currentUser === 'user2' && box.some(m => m.from === 'user1')) lab6.tasks.cliMailRead = true;
+    } else if (v.services.postfix) {
+      const si = parts.indexOf('-s'), sub = si > -1 ? (parts[si + 1] || 'Test').replace(/["']/g, '') : 'Test';
+      v.pendingMailCli = { to: parts[parts.length - 1], subject: sub }; v.termLog += `${cmd}\n`; l6RenderVmware(); return;
+    } else out = 'Postfix chưa chạy.';
+  } else if (bin === 'ufw') {
+    const sub = (parts[1] || '').toLowerCase();
+    if (sub === 'enable') { v.ufw.enabled = true; out = 'Firewall is active.'; }
+    else if (sub === 'disable') { v.ufw.enabled = false; out = 'Firewall stopped.'; }
+    else if (sub === 'allow' && parts[2]) {
+      const rp = parts[2].toLowerCase().replace('/tcp', ''), mp = { ftp: '21', smtp: '25', pop3: '110', imap: '143' };
+      const port = mp[rp] || rp;
+      if (!v.ufw.ports.includes(port)) v.ufw.ports.push(port);
+      out = `Rule added (ALLOW ${port}/tcp)`;
+    } else if (sub === 'status') out = `Status: ${v.ufw.enabled ? 'active' : 'inactive'}\nPorts: ${v.ufw.ports.join(', ') || 'none'}`;
+  } else out = `bash: ${bin}: command not found`;
+
+  v.termLog += `${cmd}\n${out ? out + '\n' : ''}${v.currentUser}@ubuntu-server:${v.cwd === '/root' ? '~' : v.cwd}${v.currentUser === 'root' ? '#' : '$'} `;
+  l6RenderVmware(); l6UpdatePill();
+}
+
+function l6RenderExplorer() {
+  const body = document.getElementById('l6-body-explorer'); if (!body) return;
+  const c = lab6.client;
+  const main = c.explorerTab === 'lab6'
+    ? `<div><strong>C:\\Users\\Client\\Lab6</strong></div>` + c.files.map(f => `<div class="l6-row"><span>📄 ${escapeHtml(f.name)} (${f.size})</span></div>`).join('')
+    : `<div><strong>etc\\hosts</strong></div><textarea id="l6-hosts-txt" style="flex:1; min-height:200px; font-family:var(--mono); font-size:12px; padding:8px;">${escapeHtml(c.hostsText)}</textarea><div style="display:flex; justify-content:space-between;"><span id="l6-hosts-msg" style="font-size:12px; font-weight:700;"></span><button class="l6-btn green" onclick="lab6.client.hostsText=document.getElementById('l6-hosts-txt').value; document.getElementById('l6-hosts-msg').innerText='✅ Đã lưu hosts!'; l6UpdatePill();">💾 Lưu hosts</button></div>`;
+  body.innerHTML = `<div class="l6-grid2"><div class="l6-side"><div class="l6-nav ${c.explorerTab === 'lab6' ? 'active' : ''}" onclick="lab6.client.explorerTab='lab6'; l6RenderExplorer();">📂 Thư mục Lab6</div><div class="l6-nav ${c.explorerTab === 'hosts' ? 'active' : ''}" onclick="lab6.client.explorerTab='hosts'; l6RenderExplorer();">⚙️ etc\\hosts</div></div><div style="padding:10px; display:flex; flex-direction:column; gap:8px; overflow-y:auto;">${main}</div></div>`;
+}
+
+function l6RenderChrome() {
+  const body = document.getElementById('l6-body-chrome'); if (!body) return;
+  body.innerHTML = `<div style="background:#f1f5f9; padding:6px 10px; display:flex; gap:6px; border-bottom:1px solid #cbd5e1;"><input id="l6-ch-url" value="${escapeHtml(lab6.client.chromeUrl)}" style="flex:1; border-radius:14px; padding:4px 10px; border:1px solid #94a3b8;"><button class="l6-btn" onclick="lab6.client.chromeUrl=document.getElementById('l6-ch-url').value; l6RenderChrome();">Đi</button></div><div style="flex:1; padding:30px; text-align:center;"><div style="font-size:38px; font-weight:900; margin-bottom:12px;"><span style="color:#4285f4;">G</span><span style="color:#ea4335;">o</span><span style="color:#fbbc05;">o</span><span style="color:#4285f4;">g</span><span style="color:#34a853;">l</span><span style="color:#ea4335;">e</span></div><p style="font-size:12.5px; color:#64748b;">Trình duyệt mô phỏng trên Windows Client (Host-Only Offline).</p></div>`;
+}
+
+function l6RenderCmd() {
+  const body = document.getElementById('l6-body-cmd'); if (!body) return;
+  const s = lab6.client.ftpSession;
+  const pr = !s ? 'C:\\Users\\Client\\Lab6>' : (s.step === 'user' ? `User (${s.host}):` : (s.step === 'pass' ? 'Password:' : 'ftp>'));
+  body.innerHTML = `<div class="l6-term"><div class="l6-term-out" id="l6-cmd-out">${escapeHtml(lab6.client.cmdLog)}</div><div class="l6-term-in"><span style="color:#4ade80; font-weight:700;">${escapeHtml(pr)}</span><input id="l6-cmd-in" onkeydown="if(event.key==='Enter') l6ExecClientCmd(this.value)"></div></div>`;
+  const o = document.getElementById('l6-cmd-out'); if (o) o.scrollTop = o.scrollHeight;
+  const i = document.getElementById('l6-cmd-in'); if (i) i.focus();
+}
+
+function l6ExecClientCmd(raw) {
+  const cmd = raw.trim(), c = lab6.client, v = lab6.vm;
+  if (c.ftpSession) {
+    const s = c.ftpSession;
+    if (s.step === 'user') {
+      if (v.users[cmd]) { s.user = cmd; s.step = 'pass'; c.cmdLog += `${cmd}\n331 Password:\n`; }
+      else { c.cmdLog += `${cmd}\n530 Login incorrect.\n\nC:\\Users\\Client\\Lab6> `; c.ftpSession = null; }
+      l6RenderCmd(); return;
+    }
+    if (s.step === 'pass') { s.step = 'ready'; s.cwd = '/home/' + s.user; c.cmdLog += `******\n230 Login successful.\nftp> `; l6RenderCmd(); return; }
+    const p = cmd.split(/\s+/), fb = (p[0] || '').toLowerCase(); let out = '';
+    if (fb === 'bye' || fb === 'quit') { c.ftpSession = null; c.cmdLog += `${cmd}\n221 Goodbye.\n\nC:\\Users\\Client\\Lab6> `; l6RenderCmd(); return; }
+    else if (fb === 'ls' || fb === 'dir') out = v.users[s.user].files.map(f => f.name).join('\n') || '(Trống)';
+    else if (fb === 'get' && p[1]) {
+      const f = v.users[s.user].files.find(x => x.name === p[1]);
+      if (!f) out = `550 File not found.`;
+      else { if (!c.files.some(x => x.name === f.name)) c.files.push({ ...f }); out = `226 Transfer complete.`; if (s.user === 'sv01') lab6.tasks.cliFtpGet = true; if (v.ufw.enabled) lab6.tasks.postUfwFtpOk = true; }
+    } else if (fb === 'put' && p[1]) {
+      const f = c.files.find(x => x.name === p[1]);
+      if (!f) out = `Local file not found.`;
+      else if (!l6VsftpdHas('write_enable')) out = `550 Permission denied (write_enable=YES chưa bật).`;
+      else { if (!v.users[s.user].files.some(x => x.name === f.name)) v.users[s.user].files.push({ ...f }); out = `226 Transfer complete.`; if (s.user === 'sv01') lab6.tasks.cliFtpPut = true; if (v.ufw.enabled) lab6.tasks.postUfwFtpOk = true; }
+    } else out = '?Invalid command.';
+    c.cmdLog += `${cmd}\n${out}\nftp> `; l6RenderCmd(); l6UpdatePill(); return;
+  }
+  if (!cmd) return;
+  const p = cmd.split(/\s+/), b = p[0].toLowerCase(); let out = '';
+  if (b === 'cls' || b === 'clear') { c.cmdLog = 'C:\\Users\\Client\\Lab6> '; l6RenderCmd(); return; }
+  else if (b === 'ipconfig') out = `IPv4: ${c.ip || '(Chưa đặt)'} / ${c.mask}`;
+  else if (b === 'dir') out = c.files.map(f => f.name).join('\n');
+  else if (b === 'ping' && p[1]) {
+    const r = l6ResolveHost(p[1]);
+    if (l6IsNetOk() && r.ip === v.ip) { out = `Reply from ${r.ip}: bytes=32 time<1ms TTL=64 (0% loss)`; lab6.tasks.pingOk = true; }
+    else out = `Request timed out.`;
+  } else if (b === 'ftp' && p[1]) {
+    const r = l6ResolveHost(p[1]);
+    if (!l6IsNetOk() || r.ip !== v.ip) out = `ftp: connect failed.`;
+    else if (!v.services.vsftpd) out = `Connection refused (vsftpd chưa chạy).`;
+    else if (!l6UfwAllows(21)) out = `Connection timed out (UFW chặn cổng 21).`;
+    else { c.ftpSession = { host: p[1], usedDomain: r.usedDomain, step: 'user', user: '', cwd: '' }; c.cmdLog += `${cmd}\nConnected to ${p[1]}.\n220 vsFTPd\nUser (${p[1]}): `; l6RenderCmd(); return; }
+  } else out = `'${b}' is not recognized.`;
+  c.cmdLog += `${cmd}\n${out}\n\nC:\\Users\\Client\\Lab6> `; l6RenderCmd(); l6UpdatePill();
+}
+
+function l6RenderFileZilla() {
+  const body = document.getElementById('l6-body-filezilla'); if (!body) return;
+  const fz = lab6.filezilla, v = lab6.vm, chr = l6VsftpdHas('chroot_local_user');
+  const rem = fz.connected && v.users[fz.user]
+    ? `<div style="margin-bottom:6px; display:flex; justify-content:space-between;"><code>${chr ? '/' : fz.cwd}</code><button class="l6-btn gray" onclick="if(l6VsftpdHas('chroot_local_user')){lab6.filezilla.log+='Status: Đã khóa chroot.\\n';}else{lab6.filezilla.cwd='/';} l6RenderFileZilla();">⬆ cd ..</button></div>` +
+      (fz.cwd === '/home/' + fz.user ? v.users[fz.user].files.map(f => `<div class="l6-row" style="margin-bottom:4px;"><span>📄 ${escapeHtml(f.name)}</span><button class="l6-btn" onclick="l6FzDown('${escapeHtml(f.name)}')">⬇ Tải về</button></div>`).join('') : '<div style="color:#b45309;">📁 etc  📁 home  📁 var</div>')
+    : '<div style="color:#64748b; padding:10px;">Chưa kết nối.</div>';
+  body.innerHTML = `
+    <div style="background:#f1f5f9; padding:7px; display:flex; gap:5px; flex-wrap:wrap; align-items:center; font-size:11.5px; border-bottom:1px solid #cbd5e1;">
+      Host:<input id="l6-fz-h" value="${escapeHtml(fz.host)}" style="width:120px;">
+      User:<input id="l6-fz-u" value="${escapeHtml(fz.user)}" style="width:75px;">
+      Pass:<input id="l6-fz-p" type="password" value="${escapeHtml(fz.pass)}" style="width:70px;">
+      <button class="l6-btn" onclick="l6FzConnect()">Quickconnect</button>
+    </div>
+    <div style="height:64px; overflow-y:auto; padding:5px 8px; font-family:var(--mono); font-size:11px; border-bottom:1px solid #cbd5e1; white-space:pre-wrap;">${escapeHtml(fz.log)}</div>
+    <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; overflow:hidden;">
+      <div style="padding:6px; border-right:1px solid #cbd5e1; overflow-y:auto;">${lab6.client.files.map(f => `<div class="l6-row" style="margin-bottom:4px;"><span>📄 ${escapeHtml(f.name)}</span>${fz.connected ? `<button class="l6-btn green" onclick="l6FzUp('${escapeHtml(f.name)}')">⬆ Tải lên</button>` : ''}</div>`).join('')}</div>
+      <div style="padding:6px; overflow-y:auto;">${rem}</div>
+    </div>`;
+}
+
+function l6FzConnect() {
+  const fz = lab6.filezilla, v = lab6.vm;
+  fz.host = document.getElementById('l6-fz-h').value.trim();
+  fz.user = document.getElementById('l6-fz-u').value.trim();
+  fz.pass = document.getElementById('l6-fz-p').value;
+  const r = l6ResolveHost(fz.host);
+  if (!l6IsNetOk() || r.ip !== v.ip || !v.services.vsftpd || !l6UfwAllows(21) || !v.users[fz.user]) {
+    fz.connected = false; fz.log += `Error: Kết nối tới ${fz.host} thất bại (kiểm tra mạng, vsftpd, UFW, user).\n`;
+  } else {
+    fz.connected = true; fz.cwd = '/home/' + fz.user; fz.log += `Status: Connected to ${fz.host} as ${fz.user}.\n`;
+    if (r.usedDomain && fz.host.toLowerCase().startsWith('ftp.')) lab6.tasks.fzDomainOk = true;
+    if (v.ufw.enabled) lab6.tasks.postUfwFtpOk = true;
+  }
+  l6RenderFileZilla(); l6UpdatePill();
+}
+
+function l6FzUp(fn) {
+  const fz = lab6.filezilla, v = lab6.vm;
+  if (!l6UfwAllows(21) || !l6VsftpdHas('write_enable')) { fz.log += `Error: Không có quyền tải lên hoặc bị UFW chặn.\n`; l6RenderFileZilla(); return; }
+  const f = lab6.client.files.find(x => x.name === fn);
+  if (f && !v.users[fz.user].files.some(x => x.name === fn)) v.users[fz.user].files.push({ ...f });
+  fz.log += `Status: Upload ${fn} OK.\n`;
+  if (fz.user === 'sv01') lab6.tasks.fzUp = true;
+  if (v.ufw.enabled) lab6.tasks.postUfwFtpOk = true;
+  l6RenderFileZilla(); l6UpdatePill();
+}
+
+function l6FzDown(fn) {
+  const fz = lab6.filezilla, v = lab6.vm;
+  if (!l6UfwAllows(21)) { fz.log += `Error: UFW chặn cổng 21.\n`; l6RenderFileZilla(); return; }
+  const f = v.users[fz.user].files.find(x => x.name === fn);
+  if (f && !lab6.client.files.some(x => x.name === fn)) lab6.client.files.push({ ...f });
+  fz.log += `Status: Download ${fn} OK.\n`;
+  if (fz.user === 'sv01') lab6.tasks.fzDown = true;
+  if (v.ufw.enabled) lab6.tasks.postUfwFtpOk = true;
+  l6RenderFileZilla(); l6UpdatePill();
+}
+
+function l6RenderThunderbird() {
+  const body = document.getElementById('l6-body-thunderbird'); if (!body) return;
+  const tb = lab6.thunderbird;
+  let main = '';
+  if (tb.view === 'add' || tb.accounts.length === 0) {
+    main = `<h3>Thêm tài khoản Email</h3><div style="max-width:360px; display:flex; flex-direction:column; gap:8px;">
+      <input id="l6-tb-u" placeholder="Tên user (user1, user2, user3)">
+      <input id="l6-tb-h" placeholder="Mail Server (IP hoặc mail.nhomx.local)">
+      <button class="l6-btn" onclick="l6TbAdd()">Thêm tài khoản</button>
+      <div style="font-size:12px; color:#dc2626; font-weight:700;">${escapeHtml(tb.msg)}</div></div>`;
+  } else if (tb.view === 'compose') {
+    main = `<h3>Soạn thư (Từ: ${escapeHtml(tb.activeUser)})</h3><div style="max-width:460px; display:flex; flex-direction:column; gap:7px;">
+      <input id="l6-tb-to" placeholder="To (vd: user2)">
+      <input id="l6-tb-cc" placeholder="CC (tùy chọn, vd: user3)">
+      <input id="l6-tb-sub" placeholder="Subject">
+      <textarea id="l6-tb-bd" rows="4" placeholder="Nội dung..."></textarea>
+      <div style="display:flex; gap:6px;"><button class="l6-btn green" onclick="l6TbSend()">📤 Gửi</button><button class="l6-btn gray" onclick="lab6.thunderbird.view='inbox'; l6RenderThunderbird();">Hủy</button></div>
+      <div style="font-size:12px; color:#dc2626; font-weight:700;">${escapeHtml(tb.msg)}</div></div>`;
+  } else {
+    const box = lab6.vm.mailboxes[tb.activeUser] || [];
+    main = `<div style="display:flex; justify-content:space-between; align-items:center;"><strong>📥 Hộp thư ${escapeHtml(tb.activeUser)} (${box.length})</strong><button class="l6-btn" onclick="lab6.thunderbird.view='compose'; lab6.thunderbird.msg=''; l6RenderThunderbird();">✏️ Soạn thư</button></div>
+      ${tb.msg ? `<div style="color:#16a34a; font-size:12px; font-weight:700;">${escapeHtml(tb.msg)}</div>` : ''}
+      ${box.slice().reverse().map(m => `<div style="border:1px solid #cbd5e1; border-radius:6px; padding:7px; font-size:12px;"><div><strong>From:</strong> ${escapeHtml(m.from)} | <strong>To:</strong> ${escapeHtml(m.to)} ${m.cc ? '| <strong>CC:</strong> ' + escapeHtml(m.cc) : ''}</div><div style="font-weight:700;">${escapeHtml(m.subject)}</div><div>${escapeHtml(m.body)}</div></div>`).join('') || '<p style="color:#64748b;">Chưa có thư.</p>'}`;
+  }
+  body.innerHTML = `<div class="l6-grid2"><div class="l6-side"><strong>Tài khoản</strong>${tb.accounts.map(a => `<div class="l6-nav ${tb.activeUser === a.user && tb.view === 'inbox' ? 'active' : ''}" onclick="lab6.thunderbird.activeUser='${a.user}'; lab6.thunderbird.view='inbox'; lab6.thunderbird.msg=''; l6RenderThunderbird();">👤 ${escapeHtml(a.user)}</div>`).join('')}<button class="l6-btn gray" style="margin-top:auto;" onclick="lab6.thunderbird.view='add'; lab6.thunderbird.msg=''; l6RenderThunderbird();">+ Thêm</button></div><div style="padding:10px; display:flex; flex-direction:column; gap:8px; overflow-y:auto;">${main}</div></div>`;
+}
+
+function l6TbAdd() {
+  const u = document.getElementById('l6-tb-u').value.trim().split('@')[0];
+  const h = document.getElementById('l6-tb-h').value.trim();
+  const v = lab6.vm, tb = lab6.thunderbird, r = l6ResolveHost(h);
+  if (!l6IsNetOk() || r.ip !== v.ip || !v.services.postfix || !v.services.dovecot || (!l6UfwAllows(143) && !l6UfwAllows(110)) || !v.users[u]) {
+    tb.msg = '❌ Không kết nối được (kiểm tra mạng, Postfix/Dovecot, UFW, user).';
+  } else {
+    tb.accounts = tb.accounts.filter(a => a.user !== u);
+    tb.accounts.push({ user: u, host: h }); tb.activeUser = u; tb.view = 'inbox'; tb.msg = `✅ Đã thêm ${u}.`;
+    if (r.usedDomain && h.toLowerCase().startsWith('mail.')) lab6.tasks.tbDomainOk = true;
+  }
+  l6RenderThunderbird(); l6UpdatePill();
+}
+
+function l6TbSend() {
+  const tb = lab6.thunderbird, v = lab6.vm, from = tb.activeUser;
+  const to = document.getElementById('l6-tb-to').value.trim().split('@')[0];
+  const cc = document.getElementById('l6-tb-cc').value.trim().split('@')[0];
+  const sub = document.getElementById('l6-tb-sub').value.trim() || '(No Subject)';
+  const bd = document.getElementById('l6-tb-bd').value.trim() || '(Trống)';
+  if (!l6IsNetOk() || !v.services.postfix || !v.services.dovecot || !l6UfwAllows(25) || !v.users[to] || (cc && !v.users[cc])) {
+    tb.msg = '❌ Gửi thất bại (kiểm tra mạng, dịch vụ, UFW hoặc user đích).'; l6RenderThunderbird(); return;
+  }
+  const m = { from, to, cc, subject: sub, body: bd, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) };
+  (v.mailboxes[to] = v.mailboxes[to] || []).push(m);
+  if (cc) (v.mailboxes[cc] = v.mailboxes[cc] || []).push(m);
+  if ((from === 'user1' && to === 'user2') || (from === 'user2' && to === 'user1')) lab6.tasks.tbMailSent = true;
+  if (from === 'user1' && to === 'user2' && cc === 'user3') lab6.tasks.tbCcUser3Ok = true;
+  if (v.ufw.enabled) lab6.tasks.postUfwMailOk = true;
+  tb.view = 'inbox'; tb.msg = `✅ Đã gửi tới ${to}${cc ? ' (CC: ' + cc + ')' : ''}!`;
+  l6RenderThunderbird(); l6UpdatePill();
+}
+
+function l6RenderNetCfg() {
+  const body = document.getElementById('l6-body-netcfg'); if (!body) return;
+  body.innerHTML = `<div style="padding:14px; display:flex; flex-direction:column; gap:10px; font-size:12.5px;">
+    <strong>IPv4 tĩnh — Windows Client (Host-Only)</strong>
+    <input id="l6-net-ip" value="${escapeHtml(lab6.client.ip)}" placeholder="IP Address">
+    <input id="l6-net-mk" value="${escapeHtml(lab6.client.mask)}" placeholder="Subnet Mask">
+    <button class="l6-btn" onclick="l6SaveNet()">Lưu cấu hình</button>
+    <div id="l6-net-msg" style="font-weight:700;"></div></div>`;
+}
+
+function l6SaveNet() {
+  const ip = document.getElementById('l6-net-ip').value.trim(), mk = document.getElementById('l6-net-mk').value.trim();
+  const msg = document.getElementById('l6-net-msg');
+  if (!isValidIPv4(ip) || !isValidIPv4(mk)) { msg.style.color = '#dc2626'; msg.innerText = '❌ IP/Mask không hợp lệ.'; return; }
+  lab6.client.ip = ip; lab6.client.mask = mk; msg.style.color = '#16a34a'; msg.innerText = '✅ Đã lưu IP Client!'; l6UpdatePill();
+}
+
+function getLab6InstructionsHtml() {
+  return `<div class="inst-doc">
+    <h2>1. Yêu cầu cơ bản (70% điểm)</h2>
+    <p>• <strong>Mạng LAN (Host-Only):</strong> Khởi động Ubuntu Server trong VMware, đặt IP tĩnh cùng lớp cho Server và Windows Client rồi <code>ping</code> thông.<br>
+       • <strong>FTP (vsftpd):</strong> Cài <code>vsftpd</code>, bật <code>write_enable=YES</code> trong <code>/etc/vsftpd.conf</code>, tạo <code>sv01</code> kèm file mẫu; dùng CMD (<code>ftp</code>, <code>get</code>, <code>put</code>) và <strong>FileZilla</strong> tải file lên/xuống.<br>
+       • <strong>Email (Postfix &amp; Dovecot):</strong> Cài <code>postfix</code>, <code>dovecot</code>, tạo <code>user1</code>, <code>user2</code>; gửi/đọc thư bằng lệnh <code>mail</code> trên Linux và qua <strong>Thunderbird</strong>.</p>
+    <h2>2. Yêu cầu nâng cao (30% điểm)</h2>
+    <p>• <strong>Tên miền nội bộ:</strong> Sửa <code>etc\\hosts</code> trong File Explorer (<code>ftp.nhomx.local</code>, <code>mail.nhomx.local</code>) và kết nối lại bằng tên miền.<br>
+       • <strong>Khóa thư mục FTP:</strong> Bật <code>chroot_local_user=YES</code> trong <code>/etc/vsftpd.conf</code>.<br>
+       • <strong>Mail nhóm / CC:</strong> Tạo <code>user3</code>, thêm vào Thunderbird và gửi từ <code>user1</code> → <code>user2</code> có <strong>CC</strong> cho <code>user3</code>.<br>
+       • <strong>Tường lửa UFW:</strong> Mở cổng <code>21, 25, 110, 143</code>, bật <code>ufw enable</code> và kiểm thử lại FTP + Email.</p>
+  </div>`;
+}
+
 // ==================== ĐIỀU HƯỚNG CHUYỂN LAB ====================
 function switchLab(num, btn) {
   currentLab = num;
@@ -3386,7 +4100,7 @@ function renderView() {
   else if (currentLab === 3) renderLab3(container, 3, 'Triển khai và Quản trị hạ tầng IPv6', 'Khu vực thực hành Lab 03: Global Unicast, Link-Local và định tuyến IPv6.');
   else if (currentLab === 4) renderLab4(container, 4, 'Phân tích & So sánh Tầng Vận chuyển (TCP vs UDP)', 'Khu vực thực hành Lab 04: Mô phỏng 3-way handshake và đóng gói TCP/UDP.');
   else if (currentLab === 5) renderLab5(container, 5, 'Xây dựng các dịch vụ Tầng Ứng dụng (DNS, DHCP, HTTP/HTTPS)', 'Khu vực thực hành Lab 05 trên Packet Tracer.');
-  else renderPlaceholderLab(container, 6, 'Triển khai máy ảo Linux — Dịch vụ FTP & Email (Postfix/Dovecot)', 'Khu vực thực hành Lab 06 trên môi trường Linux Desktop.');
+  else if (currentLab === 6) renderLab6(container, 6, 'Triển khai máy ảo Linux — Dịch vụ FTP & Email (Postfix/Dovecot)', 'Khu vực thực hành Lab 06 trên môi trường Linux Desktop.');
 }
 
 renderView();
