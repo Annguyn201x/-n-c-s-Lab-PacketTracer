@@ -430,6 +430,47 @@
   </div>
 </div>
 
+<!-- MODAL 1: NHẬP THÔNG TIN SINH VIÊN TRƯỚC KHI LÀM BÀI -->
+<div class="modal-backdrop open" id="student-login-modal" style="z-index: 300; background: rgba(15, 23, 42, 0.85);">
+  <div class="pt-device-dialog" style="width: 460px;">
+    <div class="pt-dialog-title" style="background: #0284c7; color: #fff; padding: 10px 14px;">
+      <span>🎓 Xác nhận thông tin sinh viên thực hành</span>
+    </div>
+    <div class="pt-dialog-body" style="min-height: auto; padding: 18px;">
+      <p style="font-size: 12.5px; color: #475569; margin-bottom: 14px;">
+        Vui lòng nhập chính xác thông tin cá nhân. Hệ thống sẽ tự động cấp <strong>Mã đề riêng</strong> theo MSSV và lưu kèm kết quả làm bài.
+      </p>
+      <div class="ip-form" style="max-width: 100%;">
+        <div class="ip-row" style="grid-template-columns: 110px 1fr;">
+          <label><strong>MSSV (*):</strong></label>
+          <input id="stu-mssv" placeholder="vd: 2212345">
+        </div>
+        <div class="ip-row" style="grid-template-columns: 110px 1fr;">
+          <label><strong>Họ và tên (*):</strong></label>
+          <input id="stu-name" placeholder="vd: Nguyễn Văn A">
+        </div>
+        <div class="ip-row" style="grid-template-columns: 110px 1fr;">
+          <label><strong>Lớp (*):</strong></label>
+          <input id="stu-class" placeholder="vd: CTK46A">
+        </div>
+        <div id="stu-err" style="color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 10px;"></div>
+        <button class="btn-primary" style="width: 100%; padding: 9px;" onclick="submitStudentInfo()">Bắt đầu làm bài →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: ADMIN WIZARD (PHÍM TẮT CTRL + SHIFT + A) -->
+<div class="modal-backdrop" id="admin-modal" style="z-index: 350;" onclick="if(event.target===this) closeAdminModal()">
+  <div class="pt-device-dialog" style="width: 880px;">
+    <div class="pt-dialog-title" style="background: #1e293b; color: #fff; padding: 10px 14px;">
+      <span>🛠️ Admin Activity Wizard — Quản trị Đề thi &amp; Republish</span>
+      <button class="pt-dialog-close" onclick="closeAdminModal()">✕</button>
+    </div>
+    <div class="pt-dialog-body" id="admin-modal-body" style="max-height: 78vh;"></div>
+  </div>
+</div>
+
 <script>
 // ==================== TIỆN ÍCH CHUNG ====================
 function escapeHtml(str) {
@@ -4101,6 +4142,315 @@ function renderView() {
   else if (currentLab === 4) renderLab4(container, 4, 'Phân tích & So sánh Tầng Vận chuyển (TCP vs UDP)', 'Khu vực thực hành Lab 04: Mô phỏng 3-way handshake và đóng gói TCP/UDP.');
   else if (currentLab === 5) renderLab5(container, 5, 'Xây dựng các dịch vụ Tầng Ứng dụng (DNS, DHCP, HTTP/HTTPS)', 'Khu vực thực hành Lab 05 trên Packet Tracer.');
   else if (currentLab === 6) renderLab6(container, 6, 'Triển khai máy ảo Linux — Dịch vụ FTP & Email (Postfix/Dovecot)', 'Khu vực thực hành Lab 06 trên môi trường Linux Desktop.');
+}
+
+// ==================== HỆ THỐNG SINH VIÊN, 3 MÃ ĐỀ & ADMIN WIZARD ====================
+/*__EXAM_CONFIG_START__*/
+const EMBEDDED_EXAM_B64 = "";
+/*__EXAM_CONFIG_END__*/
+
+function getDefaultExamConfig() {
+  return {
+    adminPass: "admin123", // Mật khẩu Admin mặc định (có thể đổi trong Wizard)
+    hideRubricUntil100: true,
+    variants: {
+      A: {
+        lab1Net: "192.168.1",
+        lab2Net: "192.168.20", lab2Pass: "cisco",
+        lab3Prefix: "2001:db8:1", lab3OspfPid: 10,
+        lab4Net: "172.16.10.64/27", lab4Domain: "test.com",
+        lab5Net: "192.168.1", lab5Domain: "www.lab5.local",
+        lab6FtpUser: "sv01", lab6DomainSuffix: "nhom1.local"
+      },
+      B: {
+        lab1Net: "192.168.10",
+        lab2Net: "192.168.30", lab2Pass: "net123",
+        lab3Prefix: "2001:db8:10", lab3OspfPid: 20,
+        lab4Net: "172.16.20.64/27", lab4Domain: "lab4b.vn",
+        lab5Net: "192.168.10", lab5Domain: "www.cntt.local",
+        lab6FtpUser: "sv02", lab6DomainSuffix: "nhom2.local"
+      },
+      C: {
+        lab1Net: "10.10.1",
+        lab2Net: "172.16.50", lab2Pass: "lab2026",
+        lab3Prefix: "2001:db8:20", lab3OspfPid: 30,
+        lab4Net: "192.168.5.64/27", lab4Domain: "nettest.local",
+        lab5Net: "10.10.1", lab5Domain: "www.portal.local",
+        lab6FtpUser: "sv03", lab6DomainSuffix: "nhom3.local"
+      }
+    }
+  };
+}
+
+function loadExamConfig() {
+  if (EMBEDDED_EXAM_B64) {
+    try {
+      return JSON.parse(decodeURIComponent(escape(atob(EMBEDDED_EXAM_B64))));
+    } catch (e) { console.error("Lỗi giải mã bộ đề:", e); }
+  }
+  return getDefaultExamConfig();
+}
+
+let EXAM_CONFIG = loadExamConfig();
+
+// Biến lưu thông tin sinh viên (sẵn sàng để gửi lên Database sau này)
+let studentInfo = {
+  mssv: "",
+  fullName: "",
+  className: "",
+  variantKey: "A", // Tự động chia A, B hoặc C theo MSSV
+  loginTime: ""
+};
+
+// Chia mã đề dựa trên MSSV để sinh viên có MSSV liền kề (01, 02, 03) nhận 3 đề khác nhau
+function assignVariantByMssv(mssv) {
+  const digits = mssv.replace(/\D/g, "");
+  let num = 0;
+  if (digits.length > 0) {
+    num = parseInt(digits.slice(-4), 10);
+  } else {
+    for (let i = 0; i < mssv.length; i++) num += mssv.charCodeAt(i);
+  }
+  const keys = ["A", "B", "C"];
+  return keys[num % 3];
+}
+
+function getActiveVariant() {
+  return EXAM_CONFIG.variants[studentInfo.variantKey] || EXAM_CONFIG.variants.A;
+}
+
+function submitStudentInfo() {
+  const mssv = document.getElementById("stu-mssv").value.trim();
+  const name = document.getElementById("stu-name").value.trim();
+  const cls = document.getElementById("stu-class").value.trim();
+  const err = document.getElementById("stu-err");
+
+  if (!mssv || !name || !cls) {
+    err.innerText = "❌ Vui lòng nhập đầy đủ MSSV, Họ tên và Lớp!";
+    return;
+  }
+
+  studentInfo = {
+    mssv,
+    fullName: name,
+    className: cls,
+    variantKey: assignVariantByMssv(mssv),
+    loginTime: new Date().toISOString()
+  };
+
+  document.getElementById("student-login-modal").classList.remove("open");
+  renderStudentBadge();
+  renderView();
+}
+
+function renderStudentBadge() {
+  let badge = document.getElementById("student-info-badge");
+  if (!badge) {
+    const nav = document.querySelector(".top-nav");
+    badge = document.createElement("div");
+    badge.id = "student-info-badge";
+    badge.style.cssText = "width:100%; background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:6px 12px; font-size:12px; color:#0369a1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;";
+    nav.appendChild(badge);
+  }
+  const v = getActiveVariant();
+  badge.innerHTML = `
+    <div>
+      👤 <strong>${escapeHtml(studentInfo.fullName)}</strong> &nbsp;|&nbsp;
+      MSSV: <code>${escapeHtml(studentInfo.mssv)}</code> &nbsp;|&nbsp;
+      Lớp: <strong>${escapeHtml(studentInfo.className)}</strong>
+    </div>
+    <div>
+      <span style="background:#0284c7; color:#fff; padding:2px 9px; border-radius:99px; font-weight:800;">Mã đề: ${studentInfo.variantKey}</span>
+      <span style="margin-left:8px; color:#475569; font-size:11px;">(Dải IP đề ${studentInfo.variantKey}: L1 ${v.lab1Net}.0/24 • L2 ${v.lab2Net}.0/24 • L4 ${v.lab4Net})</span>
+    </div>
+  `;
+}
+
+// ==================== MỞ ADMIN WIZARD (CTRL + SHIFT + A) ====================
+let adminEditTab = "A";
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+    e.preventDefault();
+    promptOpenAdmin();
+  }
+});
+
+function promptOpenAdmin() {
+  const pass = prompt("🔐 Nhập mật khẩu Admin Wizard:");
+  if (pass === null) return;
+  if (pass !== EXAM_CONFIG.adminPass) {
+    alert("❌ Sai mật khẩu Admin!");
+    return;
+  }
+
+  // Tự động bỏ qua ô nhập thông tin sinh viên cho Admin
+  document.getElementById("student-login-modal").classList.remove("open");
+  if (!studentInfo.mssv) {
+    studentInfo = {
+      mssv: "ADMIN",
+      fullName: "Giảng viên (Admin)",
+      className: "Chế độ Quản trị",
+      variantKey: "A",
+      loginTime: new Date().toISOString()
+    };
+    renderStudentBadge();
+  }
+
+  document.getElementById("admin-modal").classList.add("open");
+  renderAdminPanel();
+}
+
+function closeAdminModal() {
+  document.getElementById("admin-modal").classList.remove("open");
+}
+
+function renderAdminPanel() {
+  const body = document.getElementById("admin-modal-body");
+  const v = EXAM_CONFIG.variants[adminEditTab];
+
+  body.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <div style="display:flex; gap:6px;">
+        ${["A", "B", "C"].map(k => `
+          <button class="pt-tool-btn ${adminEditTab === k ? "active" : ""}" onclick="saveCurrentVariantForm(); adminEditTab='${k}'; renderAdminPanel();">
+            📝 Mã đề ${k}
+          </button>`).join("")}
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="pt-tool-btn wizard" onclick="randomizeAllVariants()">🎲 Tạo ngẫu nhiên 3 mã đề</button>
+        <button class="pt-tool-btn" onclick="exportExamJson()">💾 Xuất JSON</button>
+        <button class="pt-tool-btn" onclick="document.getElementById('import-json-in').click()">📂 Nạp JSON</button>
+        <input type="file" id="import-json-in" accept=".json" style="display:none;" onchange="importExamJson(event)">
+      </div>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-bottom:12px;">
+      <h3 style="margin-bottom:10px; color:#0369a1;">Thông số cấu hình — Mã đề ${adminEditTab}</h3>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:12.5px;">
+        <div><label><strong>Lab 1 — Dải mạng LAN (/24):</strong></label><input id="adm-l1" value="${escapeHtml(v.lab1Net)}" style="width:100%; margin-top:3px; padding:5px;"></div>
+        <div><label><strong>Lab 2 — Mạng gốc VLSM (/24):</strong></label><input id="adm-l2" value="${escapeHtml(v.lab2Net)}" style="width:100%; margin-top:3px; padding:5px;"></div>
+        <div><label><strong>Lab 2 — Mật khẩu Enable/Console:</strong></label><input id="adm-l2p" value="${escapeHtml(v.lab2Pass)}" style="width:100%; margin-top:3px; padding:5px;"></div>
+        <div><label><strong>Lab 3 — Prefix IPv6:</strong></label><input id="adm-l3" value="${escapeHtml(v.lab3Prefix)}" style="width:100%; margin-top:3px; padding:5px;"></div>
+        <div><label><strong>Lab 4 — Mạng /27:</strong></label><input id="adm-l4" value="${escapeHtml(v.lab4Net)}" style="width:100%; margin-top:3px; padding:5px;"></div>
+        <div><label><strong>Lab 4 — Tên miền DNS/Web:</strong></label><input id="adm-l4d" value="${escapeHtml(v.lab4Domain)}" style="width:100%; margin-top:3px; padding:5px;"></div>
+        <div><label><strong>Lab 5 — Tên miền Web:</strong></label><input id="adm-l5d" value="${escapeHtml(v.lab5Domain)}" style="width:100%; margin-top:3px; padding:5px;"></div>
+        <div><label><strong>Lab 6 — User FTP &amp; Đuôi tên miền:</strong></label>
+          <div style="display:flex; gap:6px; margin-top:3px;">
+            <input id="adm-l6u" value="${escapeHtml(v.lab6FtpUser)}" style="width:40%; padding:5px;">
+            <input id="adm-l6d" value="${escapeHtml(v.lab6DomainSuffix)}" style="width:60%; padding:5px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid #cbd5e1; padding-top:12px;">
+      <div style="font-size:12px;">
+        <strong>Đổi mật khẩu Admin:</strong>
+        <input id="adm-pass" value="${escapeHtml(EXAM_CONFIG.adminPass)}" style="width:120px; padding:4px 6px; margin-left:6px;">
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" style="background:#475569;" onclick="saveCurrentVariantForm(); alert('✅ Đã lưu tạm vào phiên hiện tại!');">Lưu tạm</button>
+        <button class="btn-primary" style="background:#16a34a;" onclick="republishStudentHtml()">🚀 Republish File HTML cho Sinh viên</button>
+      </div>
+    </div>
+  `;
+}
+
+function saveCurrentVariantForm() {
+  const v = EXAM_CONFIG.variants[adminEditTab];
+  if (!document.getElementById("adm-l1")) return;
+  v.lab1Net = document.getElementById("adm-l1").value.trim();
+  v.lab2Net = document.getElementById("adm-l2").value.trim();
+  v.lab2Pass = document.getElementById("adm-l2p").value.trim();
+  v.lab3Prefix = document.getElementById("adm-l3").value.trim();
+  v.lab4Net = document.getElementById("adm-l4").value.trim();
+  v.lab4Domain = document.getElementById("adm-l4d").value.trim();
+  v.lab5Domain = document.getElementById("adm-l5d").value.trim();
+  v.lab6FtpUser = document.getElementById("adm-l6u").value.trim();
+  v.lab6DomainSuffix = document.getElementById("adm-l6d").value.trim();
+  const p = document.getElementById("adm-pass").value.trim();
+  if (p) EXAM_CONFIG.adminPass = p;
+}
+
+function randomizeAllVariants() {
+  const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  ["A", "B", "C"].forEach((k, idx) => {
+    const oct = rnd(10, 80) + idx * 10;
+    EXAM_CONFIG.variants[k] = {
+      lab1Net: `192.168.${oct}`,
+      lab2Net: `192.168.${oct + 5}`,
+      lab2Pass: `cisco${oct}`,
+      lab3Prefix: `2001:db8:${oct}`,
+      lab3OspfPid: 10 + idx * 10,
+      lab4Net: `172.16.${oct}.64/27`,
+      lab4Domain: `lab4de${k.toLowerCase()}.local`,
+      lab5Net: `192.168.${oct}`,
+      lab5Domain: `www.lab5de${k.toLowerCase()}.local`,
+      lab6FtpUser: `sv0${idx + 1}`,
+      lab6DomainSuffix: `nhom${idx + 1}.local`
+    };
+  });
+  renderAdminPanel();
+  alert("🎲 Đã sinh ngẫu nhiên 3 mã đề A, B, C hoàn toàn khác nhau!");
+}
+
+function exportExamJson() {
+  saveCurrentVariantForm();
+  const blob = new Blob([JSON.stringify(EXAM_CONFIG, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ngan_hang_3_ma_de_lab.json";
+  a.click();
+}
+
+function importExamJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed.variants && parsed.variants.A) {
+        EXAM_CONFIG = parsed;
+        renderAdminPanel();
+        alert("✅ Đã nạp thành công bộ đề từ file JSON!");
+      } else alert("❌ File JSON không đúng định dạng bộ đề.");
+    } catch (e) { alert("❌ Không đọc được file JSON."); }
+  };
+  reader.readAsText(file);
+}
+
+// Tự động đóng gói lại toàn bộ file HTML kèm cấu hình mã hóa Base64 để phát cho sinh viên
+function republishStudentHtml() {
+  saveCurrentVariantForm();
+  closeAdminModal();
+
+  // Tạm bật lại modal đăng nhập & ẩn badge Admin trước khi đóng gói file cho sinh viên
+  const loginModal = document.getElementById("student-login-modal");
+  const badge = document.getElementById("student-info-badge");
+  const wasLoginOpen = loginModal.classList.contains("open");
+
+  loginModal.classList.add("open");
+  if (badge) badge.remove();
+
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(EXAM_CONFIG))));
+  let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  fullHtml = fullHtml.replace(
+    /\/\*__EXAM_CONFIG_START__\*\/[\s\S]*?\/\*__EXAM_CONFIG_END__\*\//,
+    `/*__EXAM_CONFIG_START__*/\nconst EMBEDDED_EXAM_B64 = "${b64}";\n/*__EXAM_CONFIG_END__*/`
+  );
+
+  // Khôi phục lại giao diện Admin hiện tại
+  if (!wasLoginOpen) loginModal.classList.remove("open");
+  renderStudentBadge();
+
+  const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `DeThi_ThucHanh_Mang_${new Date().toISOString().slice(0, 10)}.html`;
+  a.click();
+  alert("🚀 Đã xuất bản file HTML mới cho sinh viên (đã bật sẵn màn hình nhập MSSV)!");
 }
 
 renderView();
