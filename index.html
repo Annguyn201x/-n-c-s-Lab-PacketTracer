@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hệ Thống Thực Hành Mô Phỏng Mạng — Cisco Packet Tracer & Linux Lab (v4)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
 <style>
   :root {
     --bg: #f1f5f9;
@@ -1267,7 +1268,9 @@ function switchWizardTab(tab) {
     body.innerHTML = cfg.getInst();
   } else {
     const score = cfg.evaluate();
-    if (score.percent < 100) {
+    const isAdmin = studentInfo && studentInfo.mssv === 'ADMIN';
+
+    if (score.percent < 100 && !isAdmin) {
       body.innerHTML = `
         <div class="inst-doc">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1286,13 +1289,18 @@ function switchWizardTab(tab) {
         </div>
       `;
     } else {
+      const headerTxt = score.percent === 100
+        ? `🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Lab 0${currentLab}`
+        : `🛠️ Chế độ Admin — Chi tiết tiêu chí chấm điểm Lab 0${currentLab}`;
+      const headerCol = score.percent === 100 ? '#16a34a' : '#0284c7';
+
       body.innerHTML = `
         <div class="inst-doc">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Lab 0${currentLab}</strong>
-            <span style="font-size:16px; font-weight:800; color:#16a34a;">100% (${score.passed}/${score.total} tiêu chí)</span>
+            <strong>${headerTxt}</strong>
+            <span style="font-size:16px; font-weight:800; color:${headerCol};">${score.percent}% (${score.passed}/${score.total} tiêu chí)</span>
           </div>
-          <div class="rubric-bar"><div class="rubric-fill" style="width:100%;"></div></div>
+          <div class="rubric-bar"><div class="rubric-fill" style="width:${score.percent}%;"></div></div>
           <table>
             <thead><tr><th>#</th><th style="text-align:left;">Tiêu chí chấm điểm</th><th>Trạng thái</th></tr></thead>
             <tbody>
@@ -1300,7 +1308,7 @@ function switchWizardTab(tab) {
                 <tr>
                   <td>${idx + 1}</td>
                   <td style="text-align:left;">${it.name}</td>
-                  <td><span class="badge-pass">Đạt</span></td>
+                  <td><span class="${it.pass ? 'badge-pass' : 'badge-fail'}">${it.pass ? 'Đạt' : 'Chưa đạt'}</span></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -1400,6 +1408,59 @@ function networkOf(ip, mask) {
   return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
 }
 
+// ==================== BỘ TOÁN HỌC VLSM (KIỂM TRA ĐỦ HOST & CHẤM ĐIỂM HƯỚNG 2) ====================
+function intToIp(n) {
+  return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+}
+
+function prefixToMask(prefix) {
+  const p = Number(prefix);
+  if (p < 0 || p > 32) return '255.255.255.0';
+  const m = p === 0 ? 0 : (0xffffffff << (32 - p)) >>> 0;
+  return intToIp(m);
+}
+
+function maskToPrefix(mask) {
+  if (!isValidIPv4(mask)) return -1;
+  const m = ipToInt(mask);
+  const inv = (~m) >>> 0;
+  if (((inv + 1) & inv) !== 0) return -1;
+  let bits = 0, x = m;
+  while (x) { bits += (x & 1); x >>>= 1; }
+  return bits;
+}
+
+function blockSizeForHosts(hosts) {
+  const need = Math.max(1, Number(hosts)) + 2;
+  let b = 4;
+  while (b < need) b *= 2;
+  return b;
+}
+
+function getSubnetRange(ip, mask) {
+  const p = maskToPrefix(mask);
+  if (!isValidIPv4(ip) || p < 0) return null;
+  const net = (ipToInt(ip) & ipToInt(mask)) >>> 0;
+  const bcast = (net | (~ipToInt(mask) >>> 0)) >>> 0;
+  return { start: net, end: bcast, prefix: p, size: (bcast - net) + 1, netIp: intToIp(net) };
+}
+
+function checkVlsmFeasibility(rootCidr, h1, h2, h3) {
+  const [rootIp, pStr] = (rootCidr || '').split('/');
+  const p = Number(pStr);
+  if (!isValidIPv4(rootIp) || isNaN(p) || p < 8 || p > 30) {
+    return { ok: false, msg: '❌ Mạng gốc không đúng định dạng CIDR (vd: 172.16.0.0/21).' };
+  }
+  const totalAvail = Math.pow(2, 32 - p);
+  const b1 = blockSizeForHosts(h1), b2 = blockSizeForHosts(h2), b3 = blockSizeForHosts(h3), bWan = 4;
+  const totalNeed = b1 + b2 + b3 + bWan;
+  const minPrefix = 32 - Math.ceil(Math.log2(totalNeed));
+  if (totalNeed > totalAvail) {
+    return { ok: false, totalNeed, totalAvail, minPrefix, msg: `❌ THIẾU IP! Cần ${totalNeed} IP nhưng /${p} chỉ có ${totalAvail} IP (cần tối thiểu /${minPrefix}).` };
+  }
+  return { ok: true, totalNeed, totalAvail, minPrefix, msg: `✅ Hợp lệ! Cần ${totalNeed}/${totalAvail} IP (Dư ${totalAvail - totalNeed} IP).` };
+}
+
 // Kiểm tra định tuyến thực tế giữa 2 thiết bị trong Lab 2
 function canLab2Reach(srcPcId, dstIp) {
   const src = lab2.devices[srcPcId];
@@ -1471,23 +1532,60 @@ function canLab2Reach(srcPcId, dstIp) {
 
 // ==================== CHẤM ĐIỂM TỰ ĐỘNG LAB 02 (ASSESSMENT TREE) ====================
 function evaluateLab2() {
+  const v = getActiveVariant();
+  const rootCidr = v.lab2Root || '192.168.20.0/24';
+  const [rootIp, rootPre] = rootCidr.split('/');
+  const rootRange = getSubnetRange(rootIp, prefixToMask(rootPre));
+  const h1 = Number(v.lab2H1 || 100), h2 = Number(v.lab2H2 || 50), h3 = Number(v.lab2H3 || 20);
+  const reqPass = v.lab2Pass || 'cisco';
+
   const d = lab2.devices;
   const r1 = d.R1, r2 = d.R2;
-  const hasRt = (r, net, mask, nh) => r.routes.some(x => x.net === net && x.mask === mask && x.nextHop === nh);
+
+  // Lấy 4 subnet mà sinh viên đã chia trên các cổng Router
+  const sLan1 = getSubnetRange(r1.ifs['Gi0/0'].ip, r1.ifs['Gi0/0'].mask);
+  const sLan2 = getSubnetRange(r2.ifs['Gi0/0'].ip, r2.ifs['Gi0/0'].mask);
+  const sLan3 = getSubnetRange(r2.ifs['Gi0/2'].ip, r2.ifs['Gi0/2'].mask);
+  const sWan  = getSubnetRange(r1.ifs['Gi0/1'].ip, r1.ifs['Gi0/1'].mask);
+
+  const inRoot = (s) => s && rootRange && s.start >= rootRange.start && s.end <= rootRange.end;
+  const isOptimal = (s, hosts) => s && s.size === blockSizeForHosts(hosts);
+  const overlap = (a, b) => a && b && a.start <= b.end && b.start <= a.end;
+
+  // Kiểm tra 4 subnet không chồng lấn (Overlap)
+  const subs = [sLan1, sLan2, sLan3, sWan];
+  let noOverlap = subs.every(Boolean);
+  for (let i = 0; i < subs.length && noOverlap; i++) {
+    for (let j = i + 1; j < subs.length; j++) {
+      if (overlap(subs[i], subs[j])) noOverlap = false;
+    }
+  }
+
+  // Kiểm tra PC khớp đúng subnet & Gateway của sinh viên
+  const pcInSub = (pc, sub, gwIp) => {
+    if (!sub || !isValidIPv4(pc.ip) || !isValidIPv4(pc.mask)) return false;
+    const ipN = ipToInt(pc.ip);
+    return pc.mask === prefixToMask(sub.prefix) && pc.gw === gwIp &&
+           ipN > sub.start && ipN < sub.end && pc.ip !== gwIp;
+  };
+
+  const wanOk = sWan && r1.ifs['Gi0/1'].up && r2.ifs['Gi0/1'].up &&
+                r1.ifs['Gi0/1'].ip !== r2.ifs['Gi0/1'].ip &&
+                sameSubnet(r1.ifs['Gi0/1'].ip, r1.ifs['Gi0/1'].mask, r2.ifs['Gi0/1'].ip, r2.ifs['Gi0/1'].mask);
+
+  const hasRt = (r, sub, nh) => sub && r.routes.some(x => x.net === sub.netIp && x.mask === prefixToMask(sub.prefix) && x.nextHop === nh);
 
   const items = [
-    { name: 'PC0: IP 192.168.20.2 / 255.255.255.128 / GW 192.168.20.1', pass: d.PC0.ip === '192.168.20.2' && d.PC0.mask === '255.255.255.128' && d.PC0.gw === '192.168.20.1' },
-    { name: 'PC-Admin: IP 192.168.20.3 / 255.255.255.128 / GW 192.168.20.1', pass: d['PC-Admin'].ip === '192.168.20.3' && d['PC-Admin'].mask === '255.255.255.128' && d['PC-Admin'].gw === '192.168.20.1' },
-    { name: 'PC1: IP 192.168.20.130 / 255.255.255.192 / GW 192.168.20.129', pass: d.PC1.ip === '192.168.20.130' && d.PC1.mask === '255.255.255.192' && d.PC1.gw === '192.168.20.129' },
-    { name: 'PC2: IP 192.168.20.194 / 255.255.255.224 / GW 192.168.20.193', pass: d.PC2.ip === '192.168.20.194' && d.PC2.mask === '255.255.255.224' && d.PC2.gw === '192.168.20.193' },
-    { name: 'R1: Hostname R1, Enable Secret "cisco", Console password "cisco" + login', pass: r1.hostname === 'R1' && r1.enableSecret === 'cisco' && r1.console.password === 'cisco' && r1.console.login },
-    { name: 'R1: Cổng Gi0/0 (192.168.20.1/25) & Gi0/1 (192.168.20.225/30) đều UP', pass: r1.ifs['Gi0/0'].up && r1.ifs['Gi0/0'].ip === '192.168.20.1' && r1.ifs['Gi0/0'].mask === '255.255.255.128' && r1.ifs['Gi0/1'].up && r1.ifs['Gi0/1'].ip === '192.168.20.225' && r1.ifs['Gi0/1'].mask === '255.255.255.252' },
-    { name: 'R1: Cấu hình SSH (domain lab.com, user admin/admin123, vty login local & transport input ssh)', pass: r1.domainName === 'lab.com' && r1.users.admin === 'admin123' && r1.vty.loginMode === 'local' && r1.vty.transport === 'ssh' },
-    { name: 'R1: Static Route đến LAN 2 (.128/26) & LAN 3 (.192/27) qua 192.168.20.226', pass: hasRt(r1, '192.168.20.128', '255.255.255.192', '192.168.20.226') && hasRt(r1, '192.168.20.192', '255.255.255.224', '192.168.20.226') },
-    { name: 'R2: Hostname R2, Enable Secret "cisco", Console password "cisco" + login', pass: r2.hostname === 'R2' && r2.enableSecret === 'cisco' && r2.console.password === 'cisco' && r2.console.login },
-    { name: 'R2: Cổng Gi0/0 (.129/26), Gi0/1 (.226/30), Gi0/2 (.193/27) đều UP', pass: r2.ifs['Gi0/0'].up && r2.ifs['Gi0/0'].ip === '192.168.20.129' && r2.ifs['Gi0/0'].mask === '255.255.255.192' && r2.ifs['Gi0/1'].up && r2.ifs['Gi0/1'].ip === '192.168.20.226' && r2.ifs['Gi0/1'].mask === '255.255.255.252' && r2.ifs['Gi0/2'].up && r2.ifs['Gi0/2'].ip === '192.168.20.193' && r2.ifs['Gi0/2'].mask === '255.255.255.224' },
+    { name: `VLSM: 4 Subnet nằm trọn trong mạng gốc ${rootCidr} và KHÔNG trùng lặp (Overlap)`, pass: subs.every(inRoot) && noOverlap },
+    { name: `VLSM Tối ưu: LAN 1 (${h1}h), LAN 2 (${h2}h), LAN 3 (${h3}h), WAN (2h) đủ & tối ưu host`, pass: isOptimal(sLan1, h1) && isOptimal(sLan2, h2) && isOptimal(sLan3, h3) && isOptimal(sWan, 2) },
+    { name: 'PC0 & PC-Admin: IP hợp lệ, không trùng nhau, khớp Subnet & Gateway R1 (Gi0/0)', pass: pcInSub(d.PC0, sLan1, r1.ifs['Gi0/0'].ip) && pcInSub(d['PC-Admin'], sLan1, r1.ifs['Gi0/0'].ip) && d.PC0.ip !== d['PC-Admin'].ip },
+    { name: 'PC1 & PC2: IP hợp lệ, khớp Subnet & Gateway tương ứng trên R2 (Gi0/0, Gi0/2)', pass: pcInSub(d.PC1, sLan2, r2.ifs['Gi0/0'].ip) && pcInSub(d.PC2, sLan3, r2.ifs['Gi0/2'].ip) },
+    { name: `R1: Hostname R1, Enable Secret & Console "${reqPass}" + login, cổng Gi0/0 & Gi0/1 UP`, pass: r1.hostname === 'R1' && r1.enableSecret === reqPass && r1.console.password === reqPass && r1.console.login && r1.ifs['Gi0/0'].up && wanOk },
+    { name: 'R1: Cấu hình SSH (domain lab.com, user admin/admin123, login local, transport input ssh)', pass: r1.domainName === 'lab.com' && r1.users.admin === 'admin123' && r1.vty.loginMode === 'local' && r1.vty.transport === 'ssh' },
+    { name: 'R1: Static Route tới LAN 2 & LAN 3 qua cổng WAN của R2', pass: hasRt(r1, sLan2, r2.ifs['Gi0/1'].ip) && hasRt(r1, sLan3, r2.ifs['Gi0/1'].ip) },
+    { name: `R2: Hostname R2, Enable Secret & Console "${reqPass}" + login, cổng Gi0/0, Gi0/1, Gi0/2 UP`, pass: r2.hostname === 'R2' && r2.enableSecret === reqPass && r2.console.password === reqPass && r2.console.login && r2.ifs['Gi0/0'].up && r2.ifs['Gi0/2'].up && wanOk },
     { name: 'R2: Cấu hình Telnet (vty password telnet123, login, transport input telnet)', pass: r2.vty.password === 'telnet123' && r2.vty.loginMode === 'login' && r2.vty.transport === 'telnet' },
-    { name: 'R2: Static Route về LAN 1 (192.168.20.0/25) qua 192.168.20.225', pass: hasRt(r2, '192.168.20.0', '255.255.255.128', '192.168.20.225') },
+    { name: 'R2: Static Route về LAN 1 qua cổng WAN của R1', pass: hasRt(r2, sLan1, r1.ifs['Gi0/1'].ip) },
     { name: 'Kiểm tra: SSH thành công từ PC-Admin vào R1 & Telnet từ PC1 vào R2', pass: lab2.tasksDone.sshR1 && lab2.tasksDone.telnetR2 }
   ];
 
@@ -1497,6 +1595,7 @@ function evaluateLab2() {
 
 // ==================== RENDER SƠ ĐỒ LAB 02 ====================
 function renderLab2(container) {
+  const v = getActiveVariant();
   const score = evaluateLab2();
   const d = lab2.devices;
   const r1 = d.R1, r2 = d.R2;
@@ -1560,18 +1659,17 @@ function renderLab2(container) {
 
       <div class="pt-logical-canvas">
         <svg viewBox="0 0 920 455" width="100%" height="100%">
-          <rect x="330" y="14" width="190" height="26" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
-          <text x="425" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">Mạng gốc: 192.168.20.0/24</text>
+          <rect x="330" y="14" width="210" height="26" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="435" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">Mạng gốc: ${v.lab2Root || '192.168.20.0/24'}</text>
 
           ${link(d.PC0, d.Switch1, true, false, '')}
           ${link(d['PC-Admin'], d.Switch1, true, false, '')}
-          ${link(d.Switch1, r1, r1.ifs['Gi0/0'].up, false, 'LAN 1 (100h)')}
+          ${link(d.Switch1, r1, r1.ifs['Gi0/0'].up, false, `LAN 1 (${v.lab2H1 || 100}h)`)}
           ${link(r1, r2, r1.ifs['Gi0/1'].up && r2.ifs['Gi0/1'].up, true, 'WAN (2h)')}
-          ${link(r2, d.Switch2, r2.ifs['Gi0/0'].up, false, 'LAN 2 (50h)')}
+          ${link(r2, d.Switch2, r2.ifs['Gi0/0'].up, false, `LAN 2 (${v.lab2H2 || 50}h)`)}
           ${link(d.Switch2, d.PC1, true, false, '')}
-          ${link(r2, d.Switch3, r2.ifs['Gi0/2'].up, false, 'LAN 3 (20h)')}
+          ${link(r2, d.Switch3, r2.ifs['Gi0/2'].up, false, `LAN 3 (${v.lab2H3 || 20}h)`)}
           ${link(d.Switch3, d.PC2, true, false, '')}
-
           ${pcIcon(d.PC0)}${pcIcon(d['PC-Admin'])}${pcIcon(d.PC1)}${pcIcon(d.PC2)}
           ${swIcon(d.Switch1)}${swIcon(d.Switch2)}${swIcon(d.Switch3)}
           ${routerIcon(r1)}${routerIcon(r2)}
@@ -1904,22 +2002,29 @@ function execLab2IosCmd(raw) {
 }
 
 function getLab2InstructionsHtml() {
+  const v = getActiveVariant();
+  const root = v.lab2Root || '192.168.20.0/24';
+  const h1 = v.lab2H1 || 100;
+  const h2 = v.lab2H2 || 50;
+  const h3 = v.lab2H3 || 20;
+  const pass = v.lab2Pass || 'cisco';
+
   return `
     <div class="inst-doc">
-      <h2>I. Đề bài phân hoạch IP (VLSM) — Mạng gốc: 192.168.20.0/24</h2>
+      <h2>I. Đề bài phân hoạch IP (VLSM) — Mạng gốc: ${root}</h2>
       <table>
         <thead><tr><th>Vùng mạng</th><th>Số Host yêu cầu</th><th>Ghi chú phân bổ</th></tr></thead>
         <tbody>
-          <tr><td><strong>LAN 1</strong></td><td>100 Hosts</td><td>PC0, PC-Admin và cổng R1 (Gi0/0)</td></tr>
-          <tr><td><strong>LAN 2</strong></td><td>50 Hosts</td><td>PC1 và cổng R2 (Gi0/0)</td></tr>
-          <tr><td><strong>LAN 3</strong></td><td>20 Hosts</td><td>PC2 và cổng R2 (Gi0/2)</td></tr>
+          <tr><td><strong>LAN 1</strong></td><td>${h1} Hosts</td><td>PC0, PC-Admin và cổng R1 (Gi0/0)</td></tr>
+          <tr><td><strong>LAN 2</strong></td><td>${h2} Hosts</td><td>PC1 và cổng R2 (Gi0/0)</td></tr>
+          <tr><td><strong>LAN 3</strong></td><td>${h3} Hosts</td><td>PC2 và cổng R2 (Gi0/2)</td></tr>
           <tr><td><strong>WAN</strong></td><td>2 Hosts</td><td>Kết nối R1 (Gi0/1) ↔ R2 (Gi0/1)</td></tr>
         </tbody>
       </table>
       <p><strong>Quy tắc:</strong> IP đầu tiên làm Gateway (Router); các IP tiếp theo gán cho PC; đường WAN IP nhỏ hơn cho R1, lớn hơn cho R2.</p>
       <h2>II. Yêu cầu cấu hình</h2>
-      <p>• <strong>R1:</strong> Hostname <code>R1</code>, Enable Secret <code>cisco</code>, Console <code>cisco</code> + <code>login</code>, IP cổng <code>Gi0/0</code> &amp; <code>Gi0/1</code>, SSH (domain <code>lab.com</code>, user <code>admin</code> / <code>admin123</code>, <code>login local</code>, <code>transport input ssh</code>), Static Route tới LAN 2 &amp; LAN 3.<br>
-         • <strong>R2:</strong> Hostname <code>R2</code>, Enable Secret <code>cisco</code>, Console <code>cisco</code> + <code>login</code>, IP cổng <code>Gi0/0</code>, <code>Gi0/1</code>, <code>Gi0/2</code>, Telnet (password <code>telnet123</code>, <code>login</code>, <code>transport input telnet</code>), Static Route về LAN 1.</p>
+      <p>• <strong>R1:</strong> Hostname <code>R1</code>, Enable Secret <code>${pass}</code>, Console <code>${pass}</code> + <code>login</code>, IP cổng <code>Gi0/0</code> &amp; <code>Gi0/1</code>, SSH (domain <code>lab.com</code>, user <code>admin</code> / <code>admin123</code>, <code>login local</code>, <code>transport input ssh</code>), Static Route tới LAN 2 &amp; LAN 3.<br>
+         • <strong>R2:</strong> Hostname <code>R2</code>, Enable Secret <code>${pass}</code>, Console <code>${pass}</code> + <code>login</code>, IP cổng <code>Gi0/0</code>, <code>Gi0/1</code>, <code>Gi0/2</code>, Telnet (password <code>telnet123</code>, <code>login</code>, <code>transport input telnet</code>), Static Route về LAN 1.</p>
       <h2>III. Kiểm tra (Verify)</h2>
       <p>• Ping thông suốt giữa các PC • Từ <strong>PC-Admin</strong> SSH vào R1 • Từ <strong>PC1</strong> Telnet vào R2.</p>
     </div>
@@ -2640,6 +2745,7 @@ function runLab4Sim(kind) {
     hop('PC0', 'Server0', '#7c3aed', 'DNS/UDP', () => {
       logBox.innerHTML += '<br><strong>Phản hồi:</strong> Server0 trả lời ngay <code>test.com = ' + dnsRes.ip + '</code> qua UDP.';
       hop('Server0', 'PC0', '#16a34a', 'DNS Rep', () => {
+        logBox.innerHTML += '<br><span style="color:#6d28d9;">📦 Header UDP (8 bytes): SrcPort | DstPort:53 | Length | Checksum (Không có Seq/Ack)</span>';
         lab4.simLog = logBox.innerHTML;
         lab4.simRunning = false;
       });
@@ -2654,6 +2760,7 @@ function runLab4Sim(kind) {
           logBox.innerHTML = '<strong>Truyền dữ liệu:</strong> Kết nối TCP đã mở → PC0 gửi <code>HTTP GET /hocvui.html</code> và nhận <code>200 OK</code>!';
           hop('PC0', 'Server0', '#16a34a', 'HTTP GET', () => {
             hop('Server0', 'PC0', '#16a34a', 'HTTP 200', () => {
+              logBox.innerHTML += '<br><span style="color:#0369a1;">📦 Header TCP (20 bytes): SrcPort | DstPort:80 | Seq | Ack | Flags(SYN/ACK) | Window</span>';
               lab4.simLog = logBox.innerHTML;
               lab4.simRunning = false;
             });
@@ -2823,12 +2930,12 @@ function execLab4PcCmd(raw) {
   } else if (low.startsWith('ping ')) {
     const ip = cmd.split(/\s+/)[1];
     if (isLab4NetOk() && ip === sv.ip) {
-      out = `Pinging ${ip} with 32 bytes of data:\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+      out = `Pinging ${ip} with 32 bytes of data:\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
       lab4.pduHistory.push({ ok: true, src: 'PC0', dst: 'Server0', type: 'ICMP', note: 'Thông mạng' });
       if (ip === '172.16.10.94') lab4.tasksDone.pingOk = true;
     } else {
-      out = `Pinging ${ip} with 32 bytes of data:\nRequest timed out.\nRequest timed out.`;
-      lab4.pduHistory.push({ ok: false, src: 'PC0', dst: ip, type: 'ICMP', note: 'Chưa thông mạng hoặc sai IP đích' });
+      out = `Pinging ${ip} with 32 bytes of data:\nRequest timed out.`;
+      lab4.pduHistory.push({ ok: false, src: 'PC0', dst: ip, type: 'ICMP', note: 'Chưa thông mạng' });
     }
   } else if (low.startsWith('nslookup ')) {
     const domain = cmd.split(/\s+/)[1];
@@ -2839,17 +2946,36 @@ function execLab4PcCmd(raw) {
       if (domain.toLowerCase() === 'test.com' && res.ip === '172.16.10.94') lab4.tasksDone.nslookupOk = true;
     } else {
       out = `DNS request timed out.\n(${res.reason})`;
-      lab4.pduHistory.push({ ok: false, src: 'PC0', dst: 'DNS', type: 'DNS (UDP)', note: res.reason });
+    }
+  } else if (low === 'netstat -an' || low === 'netstat') {
+    if (!isLab4NetOk()) {
+      out = 'Active Connections\n  Proto  Local Address          Foreign Address        State\n  (Chưa có kết nối mạng hoạt động)';
+    } else {
+      out = `Active Connections\n  Proto  Local Address          Foreign Address        State\n` +
+            `  UDP    ${dev.ip}:51234       ${sv.ip}:53           (Không kết nối - Stateless)\n` +
+            `  TCP    ${dev.ip}:51235       ${sv.ip}:80           ${lab4.tasksDone.webOk ? 'ESTABLISHED' : 'LISTENING'}`;
+      lab4.tasksDone.netstatOk = true;
+    }
+  } else if (low.startsWith('curl ')) {
+    const url = cmd.split(/\s+/).pop();
+    const clean = url.replace(/^https?:\/\//i, '');
+    const [host, path] = clean.split('/');
+    const res = resolveLab4Dns(host);
+    if (!res.ok) out = `curl: (6) Could not resolve host: ${host}`;
+    else if (!path || path.toLowerCase() === 'hocvui.html') {
+      out = `HTTP/1.1 200 OK\nServer: PacketTracer-HTTP\nContent-Type: text/html\n\n<html><body>Chao mung den voi ${host}/${path || 'index.html'}</body></html>`;
+      if (host.toLowerCase() === 'test.com') lab4.tasksDone.webOk = true;
+    } else {
+      out = `HTTP/1.1 404 Not Found\nServer: PacketTracer-HTTP\n\nKhong tim thay tep /${path}`;
     }
   } else {
-    out = `'${cmd}' is not recognized as an internal or external command.`;
+    out = `'${cmd}' is not recognized. (Thử: ipconfig, ping, nslookup, netstat -an, curl)`;
   }
 
   dev.cmdLog += `${cmd}\n${out}\n\nC:\\> `;
   renderView();
   switchLab4DevTab('cmd');
 }
-
 function openLab4Url() {
   const dev = lab4.devices.PC0;
   const sv = lab4.devices.Server0;
@@ -2984,6 +3110,25 @@ function requestLab5Dhcp(client) {
 }
 
 // ==================== CHẤM ĐIỂM TỰ ĐỘNG LAB 05 ====================
+function getLab5HttpScenarios() {
+  const key = (typeof studentInfo !== 'undefined' && studentInfo.variantKey) ? studentInfo.variantKey : 'A';
+  const map = {
+    A: [
+      { path: 'cu.html', code: 301, text: '301 Moved Permanently', desc: 'Trang đã chuyển sang địa chỉ mới (Chuyển hướng 3xx).' },
+      { path: 'khongtontai.html', code: 404, text: '404 Not Found', desc: 'Không tìm thấy tài nguyên trên máy chủ (Lỗi phía Client 4xx).' }
+    ],
+    B: [
+      { path: 'admin.html', code: 403, text: '403 Forbidden', desc: 'Bạn không có quyền truy cập trang quản trị (Lỗi phân quyền 4xx).' },
+      { path: 'loi.html', code: 500, text: '500 Internal Server Error', desc: 'Máy chủ gặp sự cố khi xử lý yêu cầu (Lỗi phía Server 5xx).' }
+    ],
+    C: [
+      { path: 'socket', code: 101, text: '101 Switching Protocols', desc: 'Máy chủ đồng ý chuyển giao thức kết nối sang WebSocket (Thông tin 1xx).' },
+      { path: 'baotri.html', code: 503, text: '503 Service Unavailable', desc: 'Máy chủ đang bảo trì hoặc quá tải (Lỗi tạm thời 5xx).' }
+    ]
+  };
+  return map[key] || map.A;
+}
+
 function evaluateLab5() {
   const d = lab5.devices;
   const r0 = d.Router0;
@@ -3419,6 +3564,8 @@ function execLab5ClientCmd(raw) {
   const cmd = raw.trim();
   if (!cmd) return;
   const dev = lab5.devices[activeDevice];
+  const dns = lab5.devices['DNS-Server'];
+  const web = lab5.devices['Web-Server'];
   const low = cmd.toLowerCase();
   let out = '';
 
@@ -3429,15 +3576,46 @@ function execLab5ClientCmd(raw) {
     const ip = cmd.split(/\s+/)[1];
     const allIps = [
       lab5.devices.Router0.ifs['Gi0/0'].up ? lab5.devices.Router0.ifs['Gi0/0'].ip : '',
-      lab5.devices['DHCP-Server'].ip, lab5.devices['Web-Server'].ip, lab5.devices['DNS-Server'].ip,
+      lab5.devices['DHCP-Server'].ip, web.ip, dns.ip,
       lab5.devices['PC-A'].ip, lab5.devices['Laptop-A'].ip, lab5.devices['PC-B'].ip
     ];
-    if (isValidIPv4(dev.ip) && allIps.includes(ip) && sameSubnet(dev.ip, dev.mask, ip, '255.255.255.0')) {
-      out = `Pinging ${ip} with 32 bytes of data:\nReply from ${ip}: bytes=32 time<1ms TTL=128\nReply from ${ip}: bytes=32 time<1ms TTL=128\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+    out = (isValidIPv4(dev.ip) && allIps.includes(ip) && sameSubnet(dev.ip, dev.mask, ip, '255.255.255.0'))
+      ? `Reply from ${ip}: bytes=32 time<1ms TTL=128 (0% loss)`
+      : `Request timed out.`;
+  } else if (low.startsWith('nslookup ')) {
+    const domain = cmd.split(/\s+/)[1];
+    if (dev.dns !== dns.ip || !dns.dnsSvc.enabled) {
+      out = 'DNS request timed out (Kiểm tra DNS-Server đã bật ON chưa).';
     } else {
-      out = `Pinging ${ip} with 32 bytes of data:\nRequest timed out.\nRequest timed out.`;
+      const rec = dns.dnsSvc.records.find(r => r.name.toLowerCase() === domain.toLowerCase());
+      if (rec) {
+        out = `Server:  DNS-Server\nAddress: ${dns.ip}\n\nName:    ${domain}\nAddress: ${rec.address}`;
+        lab5.tasksDone.nslookupOk = true;
+      } else out = `*** DNS-Server can't find ${domain}: Non-existent domain`;
     }
-  } else out = `'${cmd}' is not recognized as an internal or external command.`;
+  } else if (low.startsWith('curl ')) {
+    const url = cmd.split(/\s+/).pop();
+    const isHttps = /^https:\/\//i.test(url);
+    const clean = url.replace(/^https?:\/\//i, '');
+    const [host, path] = clean.split('/');
+    const rec = dns.dnsSvc.enabled ? dns.dnsSvc.records.find(r => r.name.toLowerCase() === host.toLowerCase()) : null;
+
+    if (!rec || rec.address !== web.ip) out = `curl: (6) Could not resolve host: ${host}`;
+    else if ((isHttps && !web.web.httpsOn) || (!isHttps && !web.web.httpOn)) out = `curl: (7) Failed to connect (Dịch vụ ${isHttps ? 'HTTPS' : 'HTTP'} đang tắt).`;
+    else if (!path || path.toLowerCase() === 'index.html') {
+      out = `HTTP/1.1 200 OK\nServer: Lab5-WebServer\nProtocol: ${isHttps ? 'HTTPS (443)' : 'HTTP (80)'}\n\n${web.web.indexHtml}`;
+      if (isHttps) lab5.tasksDone.httpsOk = true; else lab5.tasksDone.httpOk = true;
+    } else {
+      const sc = getLab5HttpScenarios().find(s => s.path === path.toLowerCase());
+      if (sc) {
+        out = `HTTP/1.1 ${sc.text}\nServer: Lab5-WebServer\nGhi chú: ${sc.desc}`;
+        lab5.tasksDone.httpCodeTested = true;
+      } else {
+        out = `HTTP/1.1 404 Not Found\nServer: Lab5-WebServer\nGhi chú: Không tìm thấy đường dẫn /${path}`;
+        lab5.tasksDone.httpCodeTested = true;
+      }
+    }
+  } else out = `'${cmd}' is not recognized. (Thử: ipconfig, ping, nslookup, curl)`;
 
   dev.cmdLog += `${cmd}\n${out}\n\nC:\\> `;
   renderView();
@@ -3479,6 +3657,7 @@ function openLab5Url() {
 }
 
 function getLab5InstructionsHtml() {
+  const scs = getLab5HttpScenarios();
   return `
     <div class="inst-doc">
       <h2>1. Bảng phân bổ địa chỉ IP</h2>
@@ -3497,7 +3676,8 @@ function getLab5InstructionsHtml() {
          • <strong>Task 3 (DHCP):</strong> Bật DHCP trên DHCP-Server, Start IP <code>192.168.1.100</code>, Max Users <code>50</code>, cấp kèm Gateway &amp; DNS.<br>
          • <strong>Task 4 (Web):</strong> Bật cả <code>HTTP</code> và <code>HTTPS</code> trên Web-Server, sửa <code>index.html</code> chứa tiêu đề <code>LAB 5 - APPLICATION LAYER SERVICES</code>.<br>
          • <strong>Task 5 (DNS):</strong> Bật DNS trên DNS-Server, tạo A Record <code>www.lab5.local</code> → <code>192.168.1.10</code>.<br>
-         • <strong>Task 6:</strong> Chuyển 3 Client sang <strong>DHCP</strong> và mở Web Browser truy cập cả <code>http://www.lab5.local</code> và <code>https://www.lab5.local</code>.</p>
+         • <strong>Task 6:</strong> Chuyển 3 Client sang <strong>DHCP</strong> và mở Web Browser truy cập cả <code>http://www.lab5.local</code> và <code>https://www.lab5.local</code>.<br>
+         • <strong>Task 7:</strong> Trên Command Prompt của PC, chạy <code>nslookup www.lab5.local</code> và dùng <code>curl http://www.lab5.local/${scs[0].path}</code> hoặc <code>curl http://www.lab5.local/${scs[1].path}</code> để quan sát mã trạng thái HTTP.</p>
     </div>
   `;
 }
@@ -3809,6 +3989,35 @@ function l6SaveNano() {
 
 function l6ExecVmCmd(raw) {
   const v = lab6.vm, cmd = raw.trim();
+  // Đang trong phiên gửi mail qua giao thức SMTP (telnet localhost 25)
+  if (v.smtpSession) {
+    const sm = v.smtpSession;
+    const up = cmd.toUpperCase();
+    let sOut = '';
+    if (sm.inData) {
+      if (cmd === '.') {
+        sm.inData = false;
+        const toU = sm.rcpt.replace(/[<>]/g, '').split('@')[0];
+        const frU = sm.from.replace(/[<>]/g, '').split('@')[0] || v.currentUser;
+        (v.mailboxes[toU] = v.mailboxes[toU] || []).push({
+          from: frU, to: toU, cc: '', subject: '(SMTP Telnet)', body: sm.lines.join('\n') || '(Trống)',
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+        });
+        if (frU === 'user1' && toU === 'user2') lab6.tasks.cliMailSent = true;
+        sOut = '250 2.0.0 Ok: queued as 8F3A120045';
+      } else { sm.lines.push(cmd); }
+    } else if (up.startsWith('HELO') || up.startsWith('EHLO')) { sOut = '250 ubuntu-server'; }
+    else if (up.startsWith('MAIL FROM:')) { sm.from = cmd.slice(10).trim(); sOut = '250 2.1.0 Ok'; }
+    else if (up.startsWith('RCPT TO:')) { sm.rcpt = cmd.slice(8).trim(); sOut = '250 2.1.5 Ok'; }
+    else if (up === 'DATA') { sm.inData = true; sm.lines = []; sOut = '354 End data with <CR><LF>.<CR><LF>'; }
+    else if (up === 'QUIT') {
+      v.smtpSession = null;
+      v.termLog += `${cmd}\n221 2.0.0 Bye\nConnection closed by foreign host.\n${v.currentUser}@ubuntu-server:~${v.currentUser === 'root' ? '#' : '$'} `;
+      l6RenderVmware(); l6UpdatePill(); return;
+    } else { sOut = '502 5.5.2 Error: command not recognized'; }
+    v.termLog += `${cmd}\n${sOut ? sOut + '\n' : ''}`;
+    l6RenderVmware(); return;
+  }
   if (v.pendingMailCli) {
     const pm = v.pendingMailCli; v.pendingMailCli = null;
     const toU = pm.to.split('@')[0];
@@ -3891,6 +4100,13 @@ function l6ExecVmCmd(raw) {
       const si = parts.indexOf('-s'), sub = si > -1 ? (parts[si + 1] || 'Test').replace(/["']/g, '') : 'Test';
       v.pendingMailCli = { to: parts[parts.length - 1], subject: sub }; v.termLog += `${cmd}\n`; l6RenderVmware(); return;
     } else out = 'Postfix chưa chạy.';
+  } else if (bin === 'telnet' && parts[1] && parts[2] === '25') {
+    if (!v.services.postfix) out = 'telnet: Unable to connect to remote host: Connection refused (Postfix chưa chạy).';
+    else {
+      v.smtpSession = { from: '', rcpt: '', inData: false, lines: [] };
+      v.termLog += `${cmd}\nTrying 127.0.0.1...\nConnected to localhost.\n220 ubuntu-server ESMTP Postfix\n`;
+      l6RenderVmware(); return;
+    }
   } else if (bin === 'ufw') {
     const sub = (parts[1] || '').toLowerCase();
     if (sub === 'enable') { v.ufw.enabled = true; out = 'Firewall is active.'; }
@@ -4157,6 +4373,7 @@ function getDefaultExamConfig() {
       A: {
         lab1Net: "192.168.1",
         lab2Net: "192.168.20", lab2Pass: "cisco",
+        lab2Root: "192.168.20.0/24", lab2H1: 100, lab2H2: 50, lab2H3: 20,
         lab3Prefix: "2001:db8:1", lab3OspfPid: 10,
         lab4Net: "172.16.10.64/27", lab4Domain: "test.com",
         lab5Net: "192.168.1", lab5Domain: "www.lab5.local",
@@ -4165,6 +4382,7 @@ function getDefaultExamConfig() {
       B: {
         lab1Net: "192.168.10",
         lab2Net: "192.168.30", lab2Pass: "net123",
+        lab2Root: "172.16.16.0/21", lab2H1: 1000, lab2H2: 200, lab2H3: 50,
         lab3Prefix: "2001:db8:10", lab3OspfPid: 20,
         lab4Net: "172.16.20.64/27", lab4Domain: "lab4b.vn",
         lab5Net: "192.168.10", lab5Domain: "www.cntt.local",
@@ -4173,6 +4391,7 @@ function getDefaultExamConfig() {
       C: {
         lab1Net: "10.10.1",
         lab2Net: "172.16.50", lab2Pass: "lab2026",
+        lab2Root: "10.20.0.0/22", lab2H1: 500, lab2H2: 120, lab2H3: 30,
         lab3Prefix: "2001:db8:20", lab3OspfPid: 30,
         lab4Net: "192.168.5.64/27", lab4Domain: "nettest.local",
         lab5Net: "10.10.1", lab5Domain: "www.portal.local",
@@ -4240,6 +4459,8 @@ function submitStudentInfo() {
 
   document.getElementById("student-login-modal").classList.remove("open");
   renderStudentBadge();
+  injectHiddenFaultsByMssv(mssv)
+  startExamSecurity();
   renderView();
 }
 
@@ -4253,15 +4474,17 @@ function renderStudentBadge() {
     nav.appendChild(badge);
   }
   const v = getActiveVariant();
+  const isAdmin = studentInfo.mssv === "ADMIN";
   badge.innerHTML = `
     <div>
       👤 <strong>${escapeHtml(studentInfo.fullName)}</strong> &nbsp;|&nbsp;
       MSSV: <code>${escapeHtml(studentInfo.mssv)}</code> &nbsp;|&nbsp;
       Lớp: <strong>${escapeHtml(studentInfo.className)}</strong>
     </div>
-    <div>
+    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="background:#0284c7; color:#fff; padding:2px 9px; border-radius:99px; font-weight:800;">Mã đề: ${studentInfo.variantKey}</span>
-      <span style="margin-left:8px; color:#475569; font-size:11px;">(Dải IP đề ${studentInfo.variantKey}: L1 ${v.lab1Net}.0/24 • L2 ${v.lab2Net}.0/24 • L4 ${v.lab4Net})</span>
+      <span style="color:#475569; font-size:11px;">(Dải IP đề ${studentInfo.variantKey}: L1 ${v.lab1Net}.0/24 • L2 ${v.lab2Root || v.lab2Net + '.0/24'} • L4 ${v.lab4Net})</span>
+      ${isAdmin ? `<button class="pt-tool-btn wizard" style="padding:3px 10px; font-size:11px;" onclick="adminAutoSolveCurrentLab()">⚡ Giải mẫu 100% Lab hiện tại</button>` : ''}
     </div>
   `;
 }
@@ -4321,6 +4544,7 @@ function renderAdminPanel() {
         <button class="pt-tool-btn wizard" onclick="randomizeAllVariants()">🎲 Tạo ngẫu nhiên 3 mã đề</button>
         <button class="pt-tool-btn" onclick="exportExamJson()">💾 Xuất JSON</button>
         <button class="pt-tool-btn" onclick="document.getElementById('import-json-in').click()">📂 Nạp JSON</button>
+        <button class="pt-tool-btn" onclick="exportAuditLogJson()">📋 Xuất Audit Log</button>
         <input type="file" id="import-json-in" accept=".json" style="display:none;" onchange="importExamJson(event)">
       </div>
     </div>
@@ -4375,11 +4599,31 @@ function saveCurrentVariantForm() {
 
 function randomizeAllVariants() {
   const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const hostSets = [
+    [100, 50, 20],
+    [200, 100, 50],
+    [500, 200, 60],
+    [1000, 200, 50]
+  ];
+
   ["A", "B", "C"].forEach((k, idx) => {
     const oct = rnd(10, 80) + idx * 10;
+
+    // Phần sinh ngẫu nhiên Lab 2 có tự động tính Prefix chống thiếu IP
+    const [h1, h2, h3] = hostSets[rnd(0, hostSets.length - 1)];
+    const totalNeed = blockSizeForHosts(h1) + blockSizeForHosts(h2) + blockSizeForHosts(h3) + 4;
+    const reqPrefix = 32 - Math.ceil(Math.log2(totalNeed));
+    const rootMask = prefixToMask(reqPrefix);
+    const rawBase = ipToInt(`172.${rnd(16, 31)}.${rnd(0, 200)}.0`);
+    const alignedRoot = intToIp((rawBase & ipToInt(rootMask)) >>> 0);
+
     EXAM_CONFIG.variants[k] = {
       lab1Net: `192.168.${oct}`,
       lab2Net: `192.168.${oct + 5}`,
+      lab2Root: `${alignedRoot}/${reqPrefix}`,
+      lab2H1: h1, 
+      lab2H2: h2, 
+      lab2H3: h3,
       lab2Pass: `cisco${oct}`,
       lab3Prefix: `2001:db8:${oct}`,
       lab3OspfPid: 10 + idx * 10,
@@ -4391,8 +4635,9 @@ function randomizeAllVariants() {
       lab6DomainSuffix: `nhom${idx + 1}.local`
     };
   });
+
   renderAdminPanel();
-  alert("🎲 Đã sinh ngẫu nhiên 3 mã đề A, B, C hoàn toàn khác nhau!");
+  alert("🎲 Đã sinh ngẫu nhiên 3 mã đề A, B, C (tự động cân chỉnh Prefix VLSM đủ host)!");
 }
 
 function exportExamJson() {
@@ -4451,6 +4696,302 @@ function republishStudentHtml() {
   a.download = `DeThi_ThucHanh_Mang_${new Date().toISOString().slice(0, 10)}.html`;
   a.click();
   alert("🚀 Đã xuất bản file HTML mới cho sinh viên (đã bật sẵn màn hình nhập MSSV)!");
+}
+
+// ==================== MODULE CHỐNG GIAN LẬN, AUDIT LOG & TIÊM LỖI ẨN ====================
+const EXAM_SECURITY = {
+  active: false,       // Chỉ bật khi là Sinh viên (Admin sẽ tự động miễn)
+  violations: 0,       // Số lần chuyển tab / rời màn hình / thoát Fullscreen
+  pasteAttempts: 0,    // Số lần cố dán (Paste) vào CLI
+  events: [],          // Nhật ký vi phạm & hành vi có mốc thời gian
+  cmdHistory: []       // Toàn bộ lệnh sinh viên đã gõ trên 6 Lab
+};
+
+function logAudit(type, detail) {
+  EXAM_SECURITY.events.push({
+    time: new Date().toLocaleTimeString("vi-VN"),
+    lab: currentLab,
+    type,
+    detail
+  });
+  updateSecurityBadge();
+}
+
+function updateSecurityBadge() {
+  const el = document.getElementById("sec-violation-badge");
+  if (!el) return;
+  const v = EXAM_SECURITY.violations;
+  el.style.background = v === 0 ? "#dcfce7" : "#fee2e2";
+  el.style.color = v === 0 ? "#166534" : "#b91c1c";
+  el.innerText = v === 0
+    ? "🛡️ Giám sát: An toàn (0 vi phạm)"
+    : `⚠️ Vi phạm rời màn hình: ${v} lần`;
+}
+
+// 1. Bật chế độ Toàn màn hình & Giám sát chuyển tab (dành cho Sinh viên)
+function startExamSecurity() {
+  if (studentInfo.mssv === "ADMIN") return;
+  EXAM_SECURITY.active = true;
+
+  // Yêu cầu bật Fullscreen
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+
+  // Gắn nhãn trạng thái giám sát lên thanh thông tin sinh viên
+  const stuBadge = document.getElementById("student-info-badge");
+  if (stuBadge && !document.getElementById("sec-violation-badge")) {
+    const sp = document.createElement("span");
+    sp.id = "sec-violation-badge";
+    sp.style.cssText = "padding:2px 9px; border-radius:99px; font-weight:700; font-size:11px; margin-left:8px;";
+    stuBadge.lastElementChild.appendChild(sp);
+    updateSecurityBadge();
+  }
+  logAudit("START", `Sinh viên ${studentInfo.mssv} bắt đầu làm bài (Mã đề ${studentInfo.variantKey})`);
+}
+
+// Bắt sự kiện chuyển tab / thu nhỏ trình duyệt
+document.addEventListener("visibilitychange", () => {
+  if (!EXAM_SECURITY.active) return;
+  if (document.hidden) {
+    EXAM_SECURITY.violations++;
+    logAudit("TAB_SWITCH", "Rời khỏi tab làm bài (chuyển tab hoặc thu nhỏ cửa sổ)");
+  }
+});
+
+// Bắt sự kiện thoát chế độ Toàn màn hình
+document.addEventListener("fullscreenchange", () => {
+  if (!EXAM_SECURITY.active) return;
+  if (!document.fullscreenElement) {
+    EXAM_SECURITY.violations++;
+    logAudit("EXIT_FULLSCREEN", "Thoát khỏi chế độ Toàn màn hình (Fullscreen)");
+    alert(`⚠️ Cảnh báo: Bạn vừa thoát chế độ Toàn màn hình! (Tổng số lần vi phạm: ${EXAM_SECURITY.violations})`);
+  }
+});
+
+// 2. Chặn Paste vào tất cả khung CLI/Terminal & Chặn Copy nội dung đề bài
+document.addEventListener("paste", e => {
+  if (!EXAM_SECURITY.active) return;
+  const target = e.target;
+  if (target && (target.closest(".ios-cli-input-bar") || target.closest(".l6-term-in"))) {
+    e.preventDefault();
+    EXAM_SECURITY.pasteAttempts++;
+    logAudit("PASTE_BLOCKED", `Cố gắng dán lệnh vào khung CLI (#${target.id || "cli"})`);
+    alert("🚫 Không được phép dán (Paste) lệnh từ bên ngoài vào CLI/Terminal!");
+  }
+}, true);
+
+document.addEventListener("copy", e => {
+  if (!EXAM_SECURITY.active) return;
+  if (e.target && e.target.closest(".inst-doc")) {
+    e.preventDefault();
+    logAudit("COPY_BLOCKED", "Cố gắng sao chép nội dung đề bài");
+  }
+}, true);
+
+// 3. Tự động ghi nhật ký toàn bộ lệnh đã gõ trên mọi CLI/Terminal (Audit Log)
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const t = e.target;
+  if (t && t.tagName === "INPUT" && (t.closest(".ios-cli-input-bar") || t.closest(".l6-term-in"))) {
+    const cmd = t.value.trim();
+    if (cmd) {
+      EXAM_SECURITY.cmdHistory.push({
+        time: new Date().toLocaleTimeString("vi-VN"),
+        lab: currentLab,
+        device: activeDevice || (t.id === "l6-vm-in" ? "Ubuntu-Server" : "Windows-Client"),
+        cmd
+      });
+    }
+  }
+}, true);
+
+// 4. Tiêm lỗi cấu hình ẩn (Fault Injection) ngẫu nhiên theo MSSV
+function injectHiddenFaultsByMssv(mssv) {
+  const seed = mssv.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const faultType = seed % 3; // 3 kịch bản lỗi ẩn khác nhau
+
+  if (faultType === 0) {
+    // Lỗi ẩn A: Lab 4 có sẵn bản ghi DNS trỏ sai IP + Lab 6 bật sẵn UFW chặn cổng 21
+    lab4.devices.Server0.dnsRecords = [{ name: "test.com", address: "172.16.10.66" }];
+    lab6.vm.ufw.enabled = true;
+    lab6.vm.ufw.ports = ["25", "110", "143"]; // Cố tình thiếu cổng 21 (FTP)
+  } else if (faultType === 1) {
+    // Lỗi ẩn B: Lab 3 đặt sai sẵn clock rate trên Se0/0/0 + Lab 6 bật sẵn UFW chặn cổng 25
+    lab3.devices.Router1.ifs["Se0/0/0"].clockRate = 9600;
+    lab6.vm.ufw.enabled = true;
+    lab6.vm.ufw.ports = ["21", "110", "143"]; // Cố tình thiếu cổng 25 (SMTP)
+  } else {
+    // Lỗi ẩn C: Lab 5 có sẵn bản ghi DNS sai IP + Lab 6 bật sẵn UFW chặn cổng 143
+    lab5.devices["DNS-Server"].dnsSvc.records = [{ name: "www.lab5.local", address: "192.168.1.99" }];
+    lab6.vm.ufw.enabled = true;
+    lab6.vm.ufw.ports = ["21", "25", "110"]; // Cố tình thiếu cổng 143 (IMAP)
+  }
+  logAudit("FAULT_INJECTED", `Đã tiêm kịch bản lỗi ẩn #${faultType + 1} theo MSSV`);
+}
+
+// Xuất báo cáo Audit Log + Kết quả 6 Lab dạng JSON (sẵn sàng nộp / đẩy vào Database)
+function exportAuditLogJson() {
+  const payload = {
+    studentInfo,
+    securitySummary: {
+      tabViolations: EXAM_SECURITY.violations,
+      pasteAttempts: EXAM_SECURITY.pasteAttempts,
+      totalCommandsTyped: EXAM_SECURITY.cmdHistory.length
+    },
+    scores: {
+      lab1: evaluateLab1().percent,
+      lab2: evaluateLab2().percent,
+      lab3: evaluateLab3().percent,
+      lab4: evaluateLab4().percent,
+      lab5: evaluateLab5().percent,
+      lab6: evaluateLab6().percent
+    },
+    events: EXAM_SECURITY.events,
+    cmdHistory: EXAM_SECURITY.cmdHistory
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `AuditLog_${studentInfo.mssv || "SV"}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+}
+
+// ==================== GIẢI MẪU 100% DÀNH RIÊNG CHO ADMIN ====================
+function adminAutoSolveCurrentLab() {
+  if (studentInfo.mssv !== "ADMIN") return;
+
+  if (currentLab === 1) {
+    lab1.cables = [
+      { id: 'a1', from: 'PC0', fromPort: 'Fa0', to: 'Switch0', toPort: 'Fa0/1', type: 'straight', up: true },
+      { id: 'a2', from: 'PC1', fromPort: 'Fa0', to: 'Switch0', toPort: 'Fa0/2', type: 'straight', up: true },
+      { id: 'a3', from: 'PC2', fromPort: 'Fa0', to: 'Hub0', toPort: 'Port1', type: 'straight', up: true },
+      { id: 'a4', from: 'PC3', fromPort: 'Fa0', to: 'Hub0', toPort: 'Port2', type: 'straight', up: true },
+      { id: 'a5', from: 'Switch0', fromPort: 'Fa0/3', to: 'Hub0', toPort: 'Port0', type: 'crossover', up: true }
+    ];
+    ['192.168.1.1', '192.168.1.2', '192.168.1.3', '192.168.1.4'].forEach((ip, i) => {
+      lab1.devices['PC' + i].ip = ip;
+      lab1.devices['PC' + i].mask = '255.255.255.0';
+    });
+    lab1.tasksDone.pingPc0ToPc3 = true;
+    lab1.tasksDone.arpChecked = true;
+
+  } else if (currentLab === 2) {
+    const v = getActiveVariant();
+    const rootCidr = v.lab2Root || '192.168.20.0/24';
+    const h1 = Number(v.lab2H1 || 100), h2 = Number(v.lab2H2 || 50), h3 = Number(v.lab2H3 || 20);
+    const reqPass = v.lab2Pass || 'cisco';
+
+    const check = checkVlsmFeasibility(rootCidr, h1, h2, h3);
+    if (!check.ok) { alert(check.msg); return; }
+
+    // Tự động tính VLSM theo thứ tự block giảm dần để luôn tối ưu & không overlap
+    const [rootIp, rootPre] = rootCidr.split('/');
+    let cursor = getSubnetRange(rootIp, prefixToMask(rootPre)).start;
+    const reqs = [
+      { key: 'lan1', size: blockSizeForHosts(h1) },
+      { key: 'lan2', size: blockSizeForHosts(h2) },
+      { key: 'lan3', size: blockSizeForHosts(h3) },
+      { key: 'wan',  size: 4 }
+    ].sort((a, b) => b.size - a.size);
+
+    const alloc = {};
+    reqs.forEach(rq => {
+      const pre = 32 - Math.log2(rq.size);
+      alloc[rq.key] = { start: cursor, mask: prefixToMask(pre), netIp: intToIp(cursor) };
+      cursor += rq.size;
+    });
+
+    const d = lab2.devices, r1 = d.R1, r2 = d.R2;
+    const wanR1 = intToIp(alloc.wan.start + 1), wanR2 = intToIp(alloc.wan.start + 2);
+
+    r1.hostname = 'R1'; r1.enableSecret = reqPass;
+    r1.console = { password: reqPass, login: true };
+    r1.domainName = 'lab.com'; r1.rsaKey = true;
+    r1.users = { admin: 'admin123' };
+    r1.vty = { password: '', loginMode: 'local', transport: 'ssh' };
+    r1.ifs['Gi0/0'] = { ip: intToIp(alloc.lan1.start + 1), mask: alloc.lan1.mask, up: true };
+    r1.ifs['Gi0/1'] = { ip: wanR1, mask: alloc.wan.mask, up: true };
+    r1.routes = [
+      { net: alloc.lan2.netIp, mask: alloc.lan2.mask, nextHop: wanR2 },
+      { net: alloc.lan3.netIp, mask: alloc.lan3.mask, nextHop: wanR2 }
+    ];
+
+    r2.hostname = 'R2'; r2.enableSecret = reqPass;
+    r2.console = { password: reqPass, login: true };
+    r2.vty = { password: 'telnet123', loginMode: 'login', transport: 'telnet' };
+    r2.ifs['Gi0/0'] = { ip: intToIp(alloc.lan2.start + 1), mask: alloc.lan2.mask, up: true };
+    r2.ifs['Gi0/1'] = { ip: wanR2, mask: alloc.wan.mask, up: true };
+    r2.ifs['Gi0/2'] = { ip: intToIp(alloc.lan3.start + 1), mask: alloc.lan3.mask, up: true };
+    r2.routes = [{ net: alloc.lan1.netIp, mask: alloc.lan1.mask, nextHop: wanR1 }];
+
+    d.PC0.ip = intToIp(alloc.lan1.start + 2); d.PC0.mask = alloc.lan1.mask; d.PC0.gw = r1.ifs['Gi0/0'].ip;
+    d['PC-Admin'].ip = intToIp(alloc.lan1.start + 3); d['PC-Admin'].mask = alloc.lan1.mask; d['PC-Admin'].gw = r1.ifs['Gi0/0'].ip;
+    d.PC1.ip = intToIp(alloc.lan2.start + 2); d.PC1.mask = alloc.lan2.mask; d.PC1.gw = r2.ifs['Gi0/0'].ip;
+    d.PC2.ip = intToIp(alloc.lan3.start + 2); d.PC2.mask = alloc.lan3.mask; d.PC2.gw = r2.ifs['Gi0/2'].ip;
+    lab2.tasksDone = { sshR1: true, telnetR2: true };
+
+  } else if (currentLab === 3) {
+    const r1 = lab3.devices.Router1, r2 = lab3.devices.Router2;
+    r1.ipv6Routing = true; r1.ospf = { pid: 10, routerId: '1.1.1.1' };
+    r1.ifs['Gi0/0'] = { ipv6: '2001:db8:1::1/64', linkLocal: 'fe80::1', up: true, ospfPid: 10, ospfArea: 0 };
+    r1.ifs['Se0/0/0'] = { ipv6: '2001:db8:12::1/64', linkLocal: 'fe80::1', up: true, isDce: true, clockRate: 64000, ospfPid: 10, ospfArea: 0 };
+
+    r2.ipv6Routing = true; r2.ospf = { pid: 10, routerId: '2.2.2.2' };
+    r2.ifs['Gi0/0'] = { ipv6: '2001:db8:2::1/64', linkLocal: 'fe80::2', up: true, ospfPid: 10, ospfArea: 0 };
+    r2.ifs['Se0/0/0'] = { ipv6: '2001:db8:12::2/64', linkLocal: 'fe80::2', up: true, isDce: false, clockRate: 0, ospfPid: 10, ospfArea: 0 };
+
+    lab3.devices.PC1.ipv6Mode = 'auto';
+    lab3.devices.PC2.ipv6Mode = 'auto';
+    refreshLab3Slaac();
+    lab3.tasksDone.pingPc1ToPc2 = true;
+
+  } else if (currentLab === 4) {
+    lab4.devices.PC0.ip = '172.16.10.65'; lab4.devices.PC0.mask = '255.255.255.224'; lab4.devices.PC0.dns = '172.16.10.94';
+    lab4.devices.Server0.ip = '172.16.10.94'; lab4.devices.Server0.mask = '255.255.255.224';
+    lab4.devices.Server0.dnsEnabled = true;
+    lab4.devices.Server0.dnsRecords = [{ name: 'test.com', address: '172.16.10.94' }];
+    lab4.tasksDone = { pingOk: true, nslookupOk: true, webOk: true, netstatOk: true };
+
+  } else if (currentLab === 5) {
+    const d = lab5.devices;
+    d.Router0.ifs['Gi0/0'] = { ip: '192.168.1.1', mask: '255.255.255.0', up: true };
+    Object.assign(d['DHCP-Server'], { ip: '192.168.1.2', mask: '255.255.255.0', gw: '192.168.1.1', dns: '192.168.1.11' });
+    d['DHCP-Server'].dhcp = { enabled: true, gw: '192.168.1.1', dns: '192.168.1.11', startIp: '192.168.1.100', mask: '255.255.255.0', maxUsers: '50' };
+    Object.assign(d['Web-Server'], { ip: '192.168.1.10', mask: '255.255.255.0', gw: '192.168.1.1', dns: '192.168.1.11' });
+    d['Web-Server'].web = { httpOn: true, httpsOn: true, indexHtml: '<h1>LAB 5 - APPLICATION LAYER SERVICES</h1>' };
+    Object.assign(d['DNS-Server'], { ip: '192.168.1.11', mask: '255.255.255.0', gw: '192.168.1.1', dns: '192.168.1.11' });
+    d['DNS-Server'].dnsSvc = { enabled: true, records: [{ name: 'www.lab5.local', address: '192.168.1.10' }] };
+    ['PC-A', 'Laptop-A', 'PC-B'].forEach(id => { d[id].mode = 'dhcp'; requestLab5Dhcp(d[id]); });
+    lab5.tasksDone = { httpOk: true, httpsOk: true, nslookupOk: true, httpCodeTested: true };
+
+  } else if (currentLab === 6) {
+    lab6.client.ip = '192.168.56.10'; lab6.client.mask = '255.255.255.0';
+    lab6.client.hostsText = '127.0.0.1 localhost\n192.168.56.101 ftp.nhom1.local mail.nhom1.local\n';
+    Object.assign(lab6.vm, {
+      poweredOn: true, adapter: 'Host-Only', ip: '192.168.56.101', mask: '255.255.255.0',
+      pkgs: { vsftpd: true, postfix: true, dovecot: true, mailutils: true },
+      services: { vsftpd: true, postfix: true, dovecot: true },
+      vsftpdConf: 'listen=YES\nanonymous_enable=NO\nlocal_enable=YES\nwrite_enable=YES\nchroot_local_user=YES\n',
+      users: {
+        sv01: { pass: '123456', files: [{ name: 'mau.txt', size: '128 B', content: 'File mau' }] },
+        user1: { pass: '123456', files: [] },
+        user2: { pass: '123456', files: [] },
+        user3: { pass: '123456', files: [] }
+      },
+      ufw: { enabled: true, ports: ['21', '25', '110', '143'] }
+    });
+    lab6.thunderbird.accounts = [
+      { user: 'user1', host: 'mail.nhom1.local' },
+      { user: 'user2', host: 'mail.nhom1.local' },
+      { user: 'user3', host: 'mail.nhom1.local' }
+    ];
+    lab6.thunderbird.activeUser = 'user1';
+    Object.keys(lab6.tasks).forEach(k => { lab6.tasks[k] = true; });
+  }
+
+  renderView();
+  alert(`⚡ Đã giải mẫu 100% cho Lab 0${currentLab}! Bạn có thể bấm "Chấm điểm" để kiểm tra.`);
 }
 
 renderView();
